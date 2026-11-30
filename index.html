@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallway</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--ov:rgba(244,243,238,.88);--panel:rgba(255,255,255,.80);--text:#1d1d1b;--muted:#5f5e58;--good:#2e7d32;--warn:#a85f00;--bad:#c62828;--line:rgba(0,0,0,.12);--rain:#2f7fc4;--temp:#e0841c}
+[data-theme=dark]{--ov:rgba(8,9,12,.84);--panel:rgba(14,14,13,.66);--text:#f1f0ea;--muted:#a3a29b;--good:#6cc070;--warn:#ffb74d;--bad:#ef5350;--line:rgba(255,255,255,.14);--rain:#5aa9e6;--temp:#f2a33a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1630;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#sky{position:fixed;inset:0;width:100vw;height:100dvh;z-index:0}
+.app{position:relative;z-index:1;height:100dvh;padding:2.4dvh 2.2vw;display:flex;flex-direction:column;gap:1.8dvh}
+.card{background:var(--panel);border-radius:1.6dvh;transition:background .8s}
+.onsky{color:#fff;text-shadow:0 .2dvh 1dvh rgba(0,0,0,.55)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:2.8dvh}
+.top .right{display:flex;align-items:center;gap:1.2vw}
+.top > span:first-child,.top .right{flex:1}.top .right{justify-content:flex-end}
+#ssPill{display:none;background:#FAEEDA;color:#633806;border-radius:99px;padding:.6dvh 1.4vw;font-size:2.5dvh;font-weight:600;text-shadow:none;white-space:nowrap;text-decoration:none}
+#ssPill.on{display:inline-block}#ssPill.joined{background:#C0DD97;color:#173404}
+#limeBtn{background:#32CD32;color:#0d2a0d;font-weight:700;text-decoration:none;border-radius:1vh;padding:.8dvh 1.2vw;font-size:2.8dvh;line-height:1;text-shadow:none;display:inline-flex;align-items:center;gap:.4vw}
+#wxWarn{display:none;align-items:center;gap:1vw;border-radius:1.2dvh;padding:.9dvh 1.4vw;font-size:2.6dvh;line-height:1.25;text-decoration:none;min-height:0}
+#wxWarn.on{display:flex}
+#wxWarn i{font-size:3.4dvh}#wxWarn b{font-weight:700;white-space:nowrap}
+#wxWarn .wd{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.9}
+#wxWarn.yellow{background:#FAC775;color:#412402}#wxWarn.amber{background:#EF9F27;color:#2a1602}#wxWarn.red{background:#E24B4A;color:#fff}
+#wxWarn .more{margin-left:auto;font-size:2.2dvh;white-space:nowrap;opacity:.8}
+#status.warn{color:#ffcc80}
+button{font:inherit;color:var(--text);background:var(--panel);border:0;border-radius:1dvh;padding:.9dvh 1.4vw;font-size:3dvh;line-height:1;text-shadow:none}
+button.busy i{display:inline-block;animation:spin 1s linear infinite}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.8vw}
+.lines{display:flex;flex-direction:column;gap:1.4dvh}
+.line{flex:1;position:relative;overflow:hidden;padding:0 2vw 0 3.4vw;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.line .bar{position:absolute;left:0;top:0;bottom:0;width:1.3vw}
+.line .name{font-size:4.6dvh;font-weight:600;line-height:1.1;display:flex;justify-content:space-between;align-items:center}
+.line .name i{font-size:5dvh;color:var(--warn)}
+.line .st{font-size:2.9dvh;margin-top:.4dvh}
+.bus{flex:1.25;padding:1.4dvh 1.6vw;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.bhead{display:flex;align-items:center;gap:1vw;font-size:2.8dvh;min-width:0}
+.route{background:#E1251B;color:#fff;font-weight:700;border-radius:.8dvh;padding:.4dvh 1vw;font-size:3.4dvh;display:flex;align-items:center;gap:.4vw}
+.bdest{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bstop{color:var(--muted);font-size:2.3dvh;white-space:nowrap}
+.btimes{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;align-items:baseline}
+.bt .m{font-size:6.4dvh;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.bt .u{font-size:2.4dvh;color:var(--muted);margin-left:.3vw}
+.bt.later .m{font-size:4.4dvh;color:var(--muted)}
+.bnone{grid-column:1/-1;font-size:3dvh;color:var(--muted)}
+.rail{flex:1.25;padding:1.2dvh 1.6vw;display:flex;flex-direction:column;gap:.7dvh;min-height:0;overflow:hidden}
+.rhead{display:flex;align-items:center;gap:1vw;font-size:2.8dvh}
+.rbadge{background:#B7007C;color:#fff;font-weight:700;border-radius:.8dvh;padding:.4dvh 1vw;font-size:3dvh;display:flex;align-items:center;gap:.4vw}
+.rnow{margin-left:auto;font-size:2.6dvh}
+.rlist{display:flex;flex-direction:column;gap:1dvh;flex:1;justify-content:center;min-height:0}
+.ritem{display:flex;gap:1vw;align-items:baseline;font-size:2.5dvh;line-height:1.25;min-width:0}
+.ritem .when{font-weight:600;color:var(--warn);white-space:nowrap}
+.ritem .what{color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.line .belt{display:none;flex-shrink:0;margin:auto -2vw 0 -2.1vw;padding:.5dvh 0;background:rgba(255,183,77,.16);border-top:1px solid rgba(255,183,77,.35);overflow:hidden;white-space:nowrap;font-size:2.3dvh;color:var(--text);-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.line .belt.on{display:block}
+.line.has-belt{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;align-items:center;column-gap:1vw}.line.has-belt .name{font-size:4.2dvh;gap:1vw;justify-content:flex-start}.line.has-belt .name i{font-size:3.8dvh}.line.has-belt .st{margin:0;font-size:2.8dvh;font-weight:600;text-align:right}.line.has-belt .belt{grid-column:1/-1;margin:0 -2vw 0 -2.1vw}
+.line .belt span{display:inline-block;padding-left:100%;animation:belt linear infinite}
+.line .belt b{color:var(--warn);font-weight:600}
+@keyframes belt{to{transform:translateX(-100%)}}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--muted)}
+.wx{display:flex;flex-direction:column;gap:1.4dvh;min-height:0}
+
+.hero{flex:1.35;display:flex;align-items:flex-end;justify-content:space-between;gap:2vw;padding:0 .6vw .6dvh;min-height:0}
+.desc{font-size:7.4dvh;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.sub{font-size:3dvh;margin-top:.8dvh;opacity:.92}
+#hint{display:none;margin-top:1.4dvh;font-size:2.7dvh;font-weight:600;align-items:center;gap:.8vw;background:rgba(0,0,0,.30);border-radius:99px;padding:.7dvh 1.5vw .7dvh 1.1vw;max-width:100%;transition:opacity .45s;text-shadow:none}
+#hint.on{display:inline-flex}#hint.fade{opacity:0}#hint i{font-size:3.2dvh}
+#hint span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#night{position:fixed;inset:0;z-index:8;background:#000;display:none;cursor:pointer}#night.on{display:block}
+#nightIn{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1.4dvh;transition:transform 3s ease;text-align:center}
+#nClock{font-size:26dvh;font-weight:200;line-height:1;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#nDate{font-size:3dvh;color:rgba(255,255,255,.30)}
+#nTom{font-size:3.2dvh;color:rgba(255,255,255,.38);display:flex;align-items:center;gap:.8vw}#nTom i{font-size:4dvh}
+#nHint{font-size:2.6dvh;color:rgba(255,196,110,.45)}
+#nTap{font-size:2dvh;color:rgba(255,255,255,.16);margin-top:1.5dvh}
+.stats{display:grid;grid-template-columns:auto auto;gap:1.2dvh 2vw;font-size:3dvh}
+.stat{display:flex;align-items:center;gap:.7vw;white-space:nowrap}
+.stat i{font-size:3.8dvh;display:inline-block;opacity:.9}
+.stat small{display:block;font-size:2.1dvh;opacity:.85}
+
+.chart{flex:1.25;position:relative;min-height:0;overflow:hidden}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart .lab{position:absolute;transform:translateX(-50%);text-align:center;line-height:1}
+.chart .lab.ic{font-size:4.6dvh}
+.chart .lab.tm{font-size:2.3dvh;color:var(--muted)}
+.tline{fill:none;stroke:var(--temp);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:draw 1.6s ease-out forwards}
+.tarea{animation:fadein 1.6s ease-out}
+.tlab{fill:var(--text);font-weight:600}
+.rbar{fill:var(--rain);opacity:.75;transform-box:fill-box;transform-origin:bottom;animation:grow 1s ease-out backwards}
+.rlab{fill:var(--rain);font-weight:600}
+.nowline{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+
+.days{flex:.9;display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;min-height:0}
+.d{padding:1dvh 1.2vw;display:flex;flex-direction:column;justify-content:space-between;font-size:2.8dvh}
+.d .row{display:flex;justify-content:space-between;align-items:center}
+.d .n{font-weight:600;font-size:3.2dvh}
+.d .ic{font-size:5dvh;line-height:1}
+.rng{display:flex;align-items:center;gap:.6vw;font-variant-numeric:tabular-nums}
+.track{flex:1;height:.9dvh;border-radius:1dvh;background:var(--line);position:relative}
+.fill{position:absolute;top:0;bottom:0;border-radius:1dvh;background:linear-gradient(90deg,#5aa9e6,#f2a33a)}
+.rp{color:var(--rain);font-size:2.5dvh}
+
+.bottom{display:grid;grid-template-columns:1.1fr .8fr 1.05fr 2.4fr;gap:1vw;height:14dvh}
+.chip.cat{cursor:pointer;justify-content:center;gap:.2dvh}
+.cat .v{font-size:4.2dvh;white-space:nowrap}.cat .csub2{font-size:2.3dvh;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cat .csub2 b{color:var(--text);font-weight:600}
+.cat .l .ct{float:right;color:var(--text);font-weight:600}
+#cv{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;gap:1.8dvh;padding:3dvh 2.6vw;background:var(--ov);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#cv.open{display:flex;animation:fadein .35s ease-out}
+#cvClose{font-size:3.6dvh;padding:1dvh 1.4vw}
+.cvb{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:1vw}
+.cvl{padding:1.6dvh 1.8vw;overflow:hidden}
+.cvl table{width:100%;border-collapse:collapse;font-size:3.1dvh;font-variant-numeric:tabular-nums}
+.cvl th{font-size:2.2dvh;color:var(--muted);font-weight:400;text-align:left;padding:0 0 1dvh}
+.cvl td{padding:1.05dvh 0;border-top:1px solid var(--line)}
+.cvl th:not(:first-child),.cvl td:not(:first-child){text-align:right}
+.cvl td.dy{color:var(--muted);width:9vw}
+.cvl tr.new td{font-weight:600}
+.cvw{display:flex;flex-direction:column;padding:1.6dvh 1.6vw 1dvh}
+.cvw .l{font-size:2.3dvh;color:var(--muted)}
+.cvw svg{flex:1;min-height:0;width:100%;display:block;margin-top:1dvh}
+.cvw .ax{fill:var(--muted)}.cvw .gl{stroke:var(--line);stroke-width:1}
+.cvf{font-size:2.4dvh;color:var(--muted)}
+.chip.mini{gap:.6dvh;justify-content:center}.mini .mrow{display:flex;justify-content:space-between;align-items:baseline;gap:.6vw}
+.mini .v{font-size:3.2dvh}
+.chip.energy{flex-direction:row;align-items:center;justify-content:space-between;gap:1.2vw}
+.energy .eL{display:flex;flex-direction:column;flex-shrink:0}.energy .eL .v{white-space:nowrap}
+.energy .eR{font-size:2.3dvh;color:var(--muted);text-align:right;line-height:1.55;white-space:nowrap;overflow:hidden}
+.energy .eR b{color:var(--text);font-weight:600}
+.energy .eR i{font-size:2.4dvh;vertical-align:-.2dvh}
+#eMain.live{color:var(--warn)}
+.cmp{font-size:2.3dvh;font-weight:600;margin-left:.6vw;white-space:nowrap}.cmp.down{color:var(--good)}.cmp.up{color:var(--warn)}
+.chip.energy{cursor:pointer;position:relative}
+#eSpark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.energy .eL,.energy .eR{position:relative}
+.esub{font-size:2.3dvh;color:var(--muted)}.esub b{color:var(--text);font-weight:600}
+.energy .eR .off{opacity:.6}
+#ev{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;gap:1.8dvh;padding:3dvh 2.6vw;background:var(--ov);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#ev.open{display:flex;animation:fadein .35s ease-out}
+.evh{display:flex;align-items:center;gap:1.6vw}
+.evh h2{margin:0;font-size:4.4dvh;font-weight:600;flex:1}
+.evh h2 small{font-size:2.6dvh;color:var(--muted);font-weight:400;margin-left:1vw}
+.seg{display:flex;background:var(--panel);border-radius:1.2dvh;padding:.5dvh}
+.seg button{background:transparent;padding:1dvh 2vw;font-size:2.8dvh;color:var(--muted)}
+.seg button.on{background:var(--temp);color:#1d1d1b;font-weight:600}
+#evClose{font-size:3.6dvh;padding:1dvh 1.4vw}
+.evs{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
+.evs .card{padding:1.4dvh 1.4vw}
+.evs .l{font-size:2.3dvh;color:var(--muted)}.evs .v{font-size:4.6dvh;font-weight:600;line-height:1.15}
+.evs .s{font-size:2.2dvh;color:var(--muted)}
+.evc{flex:1;min-height:0;position:relative;padding:2dvh 1.4vw 1dvh}
+.evc svg{width:100%;height:100%;display:block}
+.evc .ax{fill:var(--muted)}.evc .gl{stroke:var(--line);stroke-width:1}
+.evc .be{fill:#f2b134}.evc .bg{fill:#4f9be0}
+.evc g.bar{cursor:pointer}.evc g.bar.sel .be,.evc g.bar.sel .bg{stroke:var(--text);stroke-width:2}.evc g.bar.sel .hit{fill:var(--line)}
+.evc g.bar rect{transform-box:fill-box;transform-origin:bottom;animation:grow .7s ease-out backwards}
+.evf{display:flex;justify-content:space-between;align-items:center;font-size:2.6dvh;color:var(--muted)}
+.evf .lg span{display:inline-block;width:1.6dvh;height:1.6dvh;border-radius:.4dvh;margin:0 .5vw 0 1.4vw;vertical-align:-.2dvh}
+#evSel b{color:var(--text)}
+.chip{overflow:hidden;padding:1dvh 1.4vw;display:flex;flex-direction:column;justify-content:center}
+.chip .l{font-size:2.4dvh;color:var(--muted)}.chip .v{font-size:4.6dvh;font-weight:600;line-height:1.15}
+.clock{justify-content:center}#clockT{font-size:8dvh;font-weight:600;letter-spacing:.02em;line-height:1;font-variant-numeric:tabular-nums}
+.csub{font-size:2.4dvh;color:var(--muted);margin-top:.6dvh}.csub b{color:var(--text);font-weight:600}
+
+.wi{display:inline-block}
+.i-sun{animation:spin 24s linear infinite}
+.i-moon{animation:bob 6s ease-in-out infinite}
+.i-cloud,.i-fog{animation:drift 5s ease-in-out infinite}
+.i-rain,.i-snow{animation:drip 1.6s ease-in-out infinite}
+.i-storm{animation:flash 3.5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{0%,100%{transform:translateX(-4%)}50%{transform:translateX(4%)}}
+@keyframes drip{0%,100%{transform:translateY(-3%);opacity:.65}50%{transform:translateY(4%);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(-3%)}50%{transform:translateY(3%)}}
+@keyframes flash{0%,86%,100%{opacity:1}90%{opacity:.15}94%{opacity:.9}97%{opacity:.3}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="app">
+  <div class="top onsky">
+    <span id="date"></span>
+    <a id="ssPill" href="#"></a>
+    <span class="right"><span id="status">Loading…</span><a id="limeBtn" href="intent://#Intent;package=com.limebike;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.limebike;end"><i class="ti ti-scooter"></i>Lime</a><button id="refresh" aria-label="Refresh"><i class="ti ti-refresh"></i></button></span>
+  </div>
+  <a id="wxWarn" target="_blank"></a>
+  <div class="main">
+    <div class="lines" id="lines">
+      <div class="card rail" id="rail">
+        <div class="rhead"><span class="rbadge"><i class="ti ti-train"></i>c2c</span><span>to Fenchurch St</span><span class="rnow mut" id="railNow">–</span></div>
+        <div class="rlist" id="railList"></div>
+      </div>
+      <div class="card bus" id="bus">
+        <div class="bhead"><span class="route"><i class="ti ti-bus"></i>277</span><span class="bdest" id="busDest">–</span><span class="bstop" id="busStop"></span></div>
+        <div class="btimes" id="busTimes"></div>
+      </div>
+    </div>
+    <div class="wx">
+      <div class="hero onsky" id="hero">
+        <div style="min-width:0"><div class="desc" id="nowDesc">–</div><div class="sub" id="nowSub"></div><div id="hint"><i></i><span></span></div></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="card chart" id="chart"></div>
+      <div class="days" id="days"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="card chip clock" id="clock"><span id="clockT">--:--</span><span class="csub"><i class="ti ti-trees"></i> Outdoor <b id="outT">–</b></span></div>
+    <div class="card chip mini">
+      <div class="mrow"><span class="l"><i class="ti ti-plant"></i> Pollen</span><span class="v" id="pollen">–</span></div>
+      <div class="mrow"><span class="l"><i class="ti ti-wind"></i> Air</span><span class="v" id="air">–</span></div>
+    </div>
+    <div class="card chip cat" id="catChip">
+      <span class="l"><i class="ti ti-cat"></i> Last visit <span class="ct" id="catToday"></span></span>
+      <span class="v" id="catLast">–</span>
+      <span class="csub2" id="catSub">Connecting…</span>
+    </div>
+    <div class="card chip energy">
+      <svg id="eSpark" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="eL"><span class="l"><i class="ti ti-bolt"></i> <span id="eLabel">Energy</span></span><span class="v" id="eMain">–</span><span class="esub" id="eSub"></span></div>
+      <div class="eR"><div id="eLine1">Connecting to Octopus…</div><div id="eLine2"></div><div id="eLine3"></div></div>
+    </div>
+  </div>
+</div>
+<div id="night"><div id="nightIn"><div id="nClock"></div><div id="nDate"></div><div id="nTom"></div><div id="nHint"></div><div id="nTap">Tap to show the board</div></div></div>
+<div id="cv">
+  <div class="evh">
+    <h2>Litter box<small id="cvSmall">recent visits</small></h2>
+    <button id="cvClose" aria-label="Close"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="evs" id="cvStats"></div>
+  <div class="cvb">
+    <div class="card cvl"><table><thead><tr><th>Day</th><th>Time</th><th>In for</th><th>Weight</th></tr></thead><tbody id="cvList"></tbody></table></div>
+    <div class="card cvw"><span class="l">Her weight · last 31 days</span><svg id="cvChart"></svg></div>
+  </div>
+  <div class="cvf" id="cvFoot"></div>
+</div>
+<div id="ev">
+  <div class="evh">
+    <h2>Energy<small>last 30 days</small></h2>
+    <div class="seg"><button data-m="pounds" class="on">Cost</button><button data-m="kwh">kWh</button></div>
+    <button id="evClose" aria-label="Close"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="evs" id="evStats"></div>
+  <div class="card evc" id="evChart"></div>
+  <div class="evf"><span id="evSel">Tap a bar for the day's breakdown</span><span class="lg"><span style="background:#f2b134"></span>Electricity<span style="background:#4f9be0"></span>Gas</span></div>
+</div>
+<script>
+var CFG = {
+  lat: 51.53, lon: -0.03,
+  tflKey: '',                   // optional TfL app_key
+  refreshMins: 20,
+  quietStart: 23, quietEnd: 5,  // no fetches 23:00–05:00
+  nightMode: true,              // dim clock screen during quiet hours (tap to peek at the board)
+  fps: 30,                      // sky animation frame cap
+  bus: {stop: '490006614N', line: '277', refreshSecs: 60},
+  octopus: {
+    apiKey: new URLSearchParams(location.search).get('octo') || '',                 // read from ?octo= in the link
+    relay: '',                  // optional: Cloudflare Worker URL instead of apiKey (for browsers that block direct access)
+    relayKey: '',               // only with relay: the RELAY_KEY password set in Cloudflare
+    account: new URLSearchParams(location.search).get('acct') || '',
+    elecUnitP: 26.600,          // your electricity unit rate, p/kWh (inc VAT) – blank '' to use Octopus's published rate
+    elecStandingP: 41.390,      // your electricity standing charge, p/day (inc VAT)
+    gasInM3: true,              // SMETS2 gas meters report m³; set false if gas figures look ~11x too high
+    liveSecs: 30                // Home Mini live reading interval
+  },
+  cat: {
+    url: (function(c){ return c ? 'https://script.google.com/macros/s/' + c + '/exec' : ''; })(new URLSearchParams(location.search).get('cat')),
+    refreshMins: 5
+  },
+  rail: {line: 'c2c', match: /fenchurch/i, days: 14},
+  warnings: 'https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/se'
+};
+var LINES = [
+  {id:'central', name:'Central', colour:'#DC241F'},
+  {id:'district', name:'District', colour:'#007D32'},
+  {id:'hammersmith-city', name:'H&C', colour:'#F589A6'}
+];
+var lastFetch = 0, sun = null, wxData = null, skyBase = null, uid = 0;
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function hm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function getJSON(url){
+  return fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function tfl(path){ return 'https://api.tfl.gov.uk' + path + (CFG.tflKey ? (path.indexOf('?') > -1 ? '&' : '?') + 'app_key=' + CFG.tflKey : ''); }
+
+/* ================= Live sky engine ================= */
+var Sky = (function(){
+  var cv = $('sky'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, sc = 1, hero = {x:0, y:0, w:1, h:1};
+  var st = {kind:'clear', intensity:0, cover:0, phase:'day', wind:4, moon:.5};
+  var skyBuf = document.createElement('canvas'), vig = document.createElement('canvas'), fogSpr = null, flakeSpr = null;
+  var stars = [], sprites = [], clouds = [], rain = [], flakes = [], glass = [], fogX = [0, 0, 0];
+  var bolt = null, flash = 0, nextBolt = 2, shoot = null, nextShoot = 4, t = 0, last = 0;
+  var keyClouds = '', keyParts = '';
+
+  var PAL  = {day:[[33,112,206],[140,200,242]], dawn:[[52,66,132],[246,160,110]], dusk:[[40,40,100],[238,112,88]], night:[[4,8,26],[22,36,72]]};
+  var GREY = {day:[[104,118,134],[180,190,200]], dawn:[[86,88,106],[168,148,140]], dusk:[[64,64,84],[146,116,112]], night:[[12,14,20],[34,38,48]]};
+
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function rgba(c, a){ return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function mix(a, b, f){ return [0,1,2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * f); }); }
+  function wet(){ return st.kind === 'rain' || st.kind === 'storm'; }
+  function orb(){ return {x: hero.x + hero.w * .5, y: hero.y + hero.h * (st.phase === 'day' || st.phase === 'night' ? .3 : .5)}; }
+
+  function buildSky(){
+    skyBuf.width = W; skyBuf.height = H;
+    var g = skyBuf.getContext('2d'), f = Math.min(1, st.cover * .95);
+    var top = mix(PAL[st.phase][0], GREY[st.phase][0], f), bot = mix(PAL[st.phase][1], GREY[st.phase][1], f);
+    if (st.kind === 'storm') { top = top.map(function(v){ return v * .5 | 0; }); bot = bot.map(function(v){ return v * .55 | 0; }); }
+    var gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, rgba(top, 1)); gr.addColorStop(1, rgba(bot, 1));
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if ((st.phase === 'dawn' || st.phase === 'dusk') && st.cover < .9) {
+      var o = orb(), hg = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, W * .7);
+      hg.addColorStop(0, 'rgba(255,170,110,' + (.55 * (1 - st.cover)) + ')'); hg.addColorStop(1, 'rgba(255,170,110,0)');
+      g.fillStyle = hg; g.fillRect(0, 0, W, H);
+    }
+  }
+  function buildStatic(){
+    vig.width = W; vig.height = H;
+    var v = vig.getContext('2d'), vg = v.createRadialGradient(W/2, H/2, Math.min(W, H) * .35, W/2, H/2, Math.max(W, H) * .75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)');
+    v.fillStyle = vg; v.fillRect(0, 0, W, H);
+    flakeSpr = document.createElement('canvas'); flakeSpr.width = flakeSpr.height = 32;
+    var fg = flakeSpr.getContext('2d'), fr = fg.createRadialGradient(16, 16, 0, 16, 16, 16);
+    fr.addColorStop(0, 'rgba(255,255,255,1)'); fr.addColorStop(.45, 'rgba(255,255,255,.8)'); fr.addColorStop(1, 'rgba(255,255,255,0)');
+    fg.fillStyle = fr; fg.fillRect(0, 0, 32, 32);
+    stars = [];
+    for (var i = 0; i < 180; i++) stars.push({x: rnd(0, W), y: rnd(0, H * .75), r: rnd(.3, 1.4) * sc, tw: rnd(.4, 2.2), ph: rnd(0, 6.3)});
+  }
+  function buildFog(){
+    fogSpr = document.createElement('canvas'); fogSpr.width = Math.round(W * 1.6); fogSpr.height = Math.round(H * .35);
+    var g = fogSpr.getContext('2d'), col = st.phase === 'night' ? '120,130,150' : '236,238,242';
+    for (var i = 0; i < 46; i++) {
+      var x = rnd(0, fogSpr.width), y = rnd(fogSpr.height * .3, fogSpr.height * .7), r = rnd(.12, .3) * fogSpr.height * 1.4;
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(' + col + ',.32)'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }
+  function cloudTone(){
+    if (st.kind === 'storm') return [[118,124,136],[46,50,60]];
+    if (st.phase === 'night') return [[78,86,108],[28,32,46]];
+    if (st.phase === 'dawn' || st.phase === 'dusk') return st.cover > .7 ? [[176,156,156],[92,82,98]] : [[255,206,180],[150,110,130]];
+    if (st.cover > .7) return [[214,218,226],[128,136,150]];
+    return [[255,255,255],[196,206,220]];
+  }
+  function makeCloud(h, tone){
+    var w = Math.round(h * 2.4), tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+    var g = tmp.getContext('2d'), n = 34 + Math.floor(Math.random() * 14);
+    for (var i = 0; i < n; i++) {
+      var px = rnd(w * .18, w * .82), edge = 1 - Math.abs(px - w / 2) / (w / 2);
+      var r = rnd(h * .1, h * .2) * (.7 + .5 * edge), py = rnd(h * .45, h * .7) - edge * h * .16;
+      var gr = g.createRadialGradient(px - r * .2, py - r * .35, 0, px, py, r);
+      gr.addColorStop(0, rgba(tone[0], .55)); gr.addColorStop(.55, rgba(mix(tone[0], tone[1], .5), .35)); gr.addColorStop(1, rgba(tone[1], 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill();
+    }
+    var shade = g.createLinearGradient(0, h * .3, 0, h);
+    shade.addColorStop(0, rgba(tone[1], 0)); shade.addColorStop(1, rgba(tone[1], .35));
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = shade; g.fillRect(0, 0, w, h);
+    var o = document.createElement('canvas'); o.width = w; o.height = h;
+    var og = o.getContext('2d'); og.filter = 'blur(' + Math.max(2, Math.round(h * .035)) + 'px)'; og.drawImage(tmp, 0, 0);
+    return o;
+  }
+  function buildClouds(){
+    sprites = []; clouds = [];
+    var tone = cloudTone(), n = st.cover > 0 ? Math.round(2 + st.cover * 16) : 0, i;
+    for (i = 0; i < 6; i++) sprites.push(makeCloud(Math.round(rnd(H * .14, H * .32)), tone));
+    for (i = 0; i < n; i++) clouds.push({s: sprites[i % 6], x: rnd(-W * .25, W), y: rnd(-H * .1, H * .36), z: rnd(.35, 1)});
+    clouds.sort(function(a, b){ return a.z - b.z; });
+  }
+  function newDrop(any){ return {x: rnd(-W * .1, W * 1.1), y: any ? rnd(-H, H) : rnd(-H * .3, -10), z: rnd(.2, 1)}; }
+  function newFlake(any){ return {x: rnd(0, W), y: any ? rnd(-H, H) : -20, z: rnd(.2, 1), ph: rnd(0, 6.3)}; }
+  function newGlass(){ return {x: rnd(hero.x, hero.x + hero.w), y: rnd(hero.y, hero.y + hero.h), r: rnd(2, 6.5) * sc, v: 0, sy: 0}; }
+  function buildParticles(){
+    rain = []; flakes = []; glass = []; var i;
+    if (wet()) {
+      for (i = Math.round(80 + st.intensity * 400); i--;) rain.push(newDrop(true));
+      for (i = Math.round(10 + st.intensity * 18); i--;) glass.push(newGlass());
+    }
+    if (st.kind === 'snow') for (i = Math.round(60 + st.intensity * 260); i--;) flakes.push(newFlake(true));
+  }
+  function rebuild(force){
+    buildSky();
+    var kc = st.kind + st.phase + st.cover.toFixed(2), kp = st.kind + st.intensity.toFixed(2);
+    if (force || kc !== keyClouds) { buildClouds(); buildFog(); keyClouds = kc; }
+    if (force || kp !== keyParts) { buildParticles(); keyParts = kp; }
+  }
+  function resize(){
+    W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; sc = H / 800;
+    var r = $('hero').getBoundingClientRect(); hero = {x: r.left, y: Math.max(r.top - H * .08, 0), w: r.width, h: r.height + H * .08};
+    buildStatic(); rebuild(true);
+  }
+
+  /* --- draw passes --- */
+  function drawStars(dt){
+    var vis = (st.phase === 'night' ? 1 : st.phase === 'day' ? 0 : .25) * (1 - st.cover * .92);
+    if (vis <= .02) return;
+    ctx.fillStyle = '#fff';
+    stars.forEach(function(s){
+      ctx.globalAlpha = vis * (.45 + .55 * Math.sin(t * s.tw + s.ph));
+      ctx.fillRect(s.x, s.y, s.r * 2, s.r * 2);
+    });
+    ctx.globalAlpha = 1;
+    if (vis > .5 && st.cover < .5) {
+      nextShoot -= dt;
+      if (nextShoot <= 0 && !shoot) { shoot = {x: rnd(W * .3, W), y: rnd(0, H * .3), vx: -rnd(500, 800) * sc, vy: rnd(140, 300) * sc, age: 0, life: rnd(.6, 1)}; nextShoot = rnd(6, 16); }
+    }
+    if (shoot) {
+      shoot.age += dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt;
+      if (shoot.age > shoot.life) { shoot = null; return; }
+      var a = Math.sin(Math.PI * shoot.age / shoot.life), tx = shoot.x - shoot.vx * .16, ty = shoot.y - shoot.vy * .16;
+      var g = ctx.createLinearGradient(shoot.x, shoot.y, tx, ty);
+      g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 2 * sc; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+  }
+  function drawSun(){
+    var vis = (wet() || st.kind === 'snow') ? 0 : 1 - st.cover * .85;
+    if (vis <= .05) return;
+    var o = orb(), R = H * .055, warm = st.phase !== 'day';
+    ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, H * .6);
+    g.addColorStop(0, warm ? 'rgba(255,170,90,' + .55 * vis + ')' : 'rgba(255,236,170,' + .5 * vis + ')'); g.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = g; ctx.fillRect(o.x - H * .6, o.y - H * .6, H * 1.2, H * 1.2);
+    if (st.cover < .7) {
+      var L = Math.max(W, H) * .9, n = 14, a0 = t * .03, rg = ctx.createRadialGradient(o.x, o.y, R, o.x, o.y, L);
+      rg.addColorStop(0, 'rgba(255,240,200,' + .07 * vis + ')'); rg.addColorStop(.5, 'rgba(255,240,200,' + .02 * vis + ')'); rg.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = rg; ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var a = a0 + i * Math.PI * 2 / n, w = .035 + .02 * Math.sin(t * .5 + i);
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(o.x + Math.cos(a - w) * L, o.y + Math.sin(a - w) * L);
+        ctx.lineTo(o.x + Math.cos(a + w) * L, o.y + Math.sin(a + w) * L); ctx.closePath();
+      }
+      ctx.fill();
+    }
+    var d = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, R * 1.6);
+    d.addColorStop(0, 'rgba(255,255,245,' + vis + ')'); d.addColorStop(.55, warm ? 'rgba(255,190,110,' + vis + ')' : 'rgba(255,230,140,' + vis + ')'); d.addColorStop(1, 'rgba(255,200,100,0)');
+    ctx.fillStyle = d; ctx.beginPath(); ctx.arc(o.x, o.y, R * 1.6, 0, Math.PI * 2); ctx.fill();
+    if (st.cover < .5) {
+      var cx = W * .45, cy = H * .6;
+      [[.4,.5,'255,200,120',.1],[.7,.25,'140,200,255',.08],[1,.8,'255,160,200',.05],[1.35,.35,'180,255,200',.06]].forEach(function(f){
+        var x = o.x + (cx - o.x) * f[0], y = o.y + (cy - o.y) * f[0], r = R * f[1] * 2, fg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        fg.addColorStop(0, 'rgba(' + f[2] + ',' + f[3] * vis + ')'); fg.addColorStop(1, 'rgba(' + f[2] + ',0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function drawMoon(){
+    var vis = 1 - st.cover * .8;
+    if (vis <= .05) return;
+    var o = orb(), R = H * .05, p = st.moon;
+    ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(o.x, o.y, R * .8, o.x, o.y, R * 6);
+    g.addColorStop(0, 'rgba(190,210,255,' + .28 * vis * (.3 + .7 * Math.sin(Math.PI * p)) + ')'); g.addColorStop(1, 'rgba(190,210,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(o.x - R * 6, o.y - R * 6, R * 12, R * 12);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.translate(o.x, o.y + Math.sin(t * .4) * 2 * sc); ctx.globalAlpha = vis;
+    ctx.fillStyle = '#f3efe2'; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(150,140,120,.22)';
+    [[-.3,-.25,.22],[.25,.1,.16],[-.05,.4,.12],[.35,-.35,.1]].forEach(function(c){ ctx.beginPath(); ctx.arc(c[0] * R, c[1] * R, c[2] * R, 0, Math.PI * 2); ctx.fill(); });
+    var k = Math.cos(p * 2 * Math.PI);
+    if (p >= .5) ctx.scale(-1, 1);
+    ctx.fillStyle = 'rgba(16,20,38,.88)'; ctx.beginPath();
+    ctx.arc(0, 0, R + .5, -Math.PI / 2, Math.PI / 2, true);
+    ctx.ellipse(0, 0, Math.abs(k) * (R + .5), R + .5, 0, Math.PI / 2, k > 0 ? -Math.PI / 2 : Math.PI * 1.5, k > 0);
+    ctx.fill(); ctx.restore();
+  }
+  function drawClouds(dt){
+    var sp = (8 + Math.min(Math.abs(st.wind), 30) * 3) * sc, dir = st.wind < 0 ? -1 : 1;
+    clouds.forEach(function(c){
+      var w = c.s.width * (.55 + .6 * c.z), h = c.s.height * (.55 + .6 * c.z);
+      c.x += dir * sp * c.z * dt;
+      if (dir > 0 && c.x > W) c.x = -w; if (dir < 0 && c.x < -w) c.x = W;
+      ctx.globalAlpha = .5 + .5 * c.z; ctx.drawImage(c.s, c.x, c.y, w, h);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function drawFog(dt){
+    if (st.kind !== 'fog') return;
+    var fw = fogSpr.width;
+    for (var i = 0; i < 3; i++) {
+      fogX[i] = (fogX[i] + (i % 2 ? -1 : 1) * (6 + i * 5) * sc * dt + fw) % fw;
+      var y = hero.y + hero.h * (.1 + i * .28);
+      ctx.globalAlpha = .9 - i * .15;
+      ctx.drawImage(fogSpr, fogX[i] - fw, y); ctx.drawImage(fogSpr, fogX[i], y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawRain(dt){
+    if (!rain.length) return;
+    var drizzle = st.intensity < .3, styles = [[.8,.22],[1.1,.35],[1.6,.5]];
+    rain.forEach(function(d){
+      var sp = (drizzle ? 450 : 750) * (1 + d.z) * sc, vx = Math.max(-40, Math.min(40, st.wind)) * 14 * d.z * sc;
+      d.y += sp * dt; d.x += vx * dt; d.sp = sp; d.vx = vx; d.len = (drizzle ? 5 : 9 + 26 * d.z) * sc;
+      if (d.y > H + d.len || d.x < -W * .15 || d.x > W * 1.15) { var n = newDrop(false); d.x = n.x; d.y = n.y; d.z = n.z; }
+    });
+    ctx.lineCap = 'round';
+    for (var b = 0; b < 3; b++) {
+      ctx.lineWidth = styles[b][0] * sc; ctx.strokeStyle = 'rgba(205,220,240,' + styles[b][1] + ')'; ctx.beginPath();
+      rain.forEach(function(d){
+        var db = d.z < .5 ? 0 : d.z < .8 ? 1 : 2; if (db !== b || d.sp === undefined) return;
+        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.vx / d.sp * d.len, d.y - d.len);
+      });
+      ctx.stroke();
+    }
+  }
+  function drawSnow(dt){
+    flakes.forEach(function(f){
+      f.y += (22 + 70 * f.z) * sc * dt;
+      f.x += (Math.sin(t * .8 + f.ph) * 14 * f.z + st.wind * 3 * f.z) * sc * dt;
+      if (f.y > H + 20) { var n = newFlake(false); f.x = n.x; f.y = n.y; f.z = n.z; }
+      if (f.x > W + 20) f.x = -20; if (f.x < -20) f.x = W + 20;
+      var s = (1.5 + 5 * f.z) * sc, bokeh = f.z > .88;
+      if (bokeh) s *= 2.2;
+      ctx.globalAlpha = bokeh ? .35 : .45 + .55 * f.z;
+      ctx.drawImage(flakeSpr, f.x - s, f.y - s, s * 2, s * 2);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function makeBolt(){
+    var x = rnd(hero.x + hero.w * .1, hero.x + hero.w * .9), y = -10, endY = rnd(H * .45, H * .8), main = [[x, y]], paths = [];
+    while (y < endY) {
+      y += rnd(12, 30) * sc; x += rnd(-22, 22) * sc; main.push([x, y]);
+      if (Math.random() < .13) {
+        var bx = x, by = y, br = [[bx, by]], side = Math.random() < .5 ? -1 : 1;
+        for (var j = Math.round(rnd(4, 10)); j--;) { by += rnd(10, 24) * sc; bx += (rnd(-18, 18) + side * 10) * sc; br.push([bx, by]); }
+        paths.push(br);
+      }
+    }
+    paths.unshift(main);
+    return {p: paths, age: 0, life: rnd(.25, .45)};
+  }
+  function drawStorm(dt){
+    if (st.kind === 'storm') {
+      nextBolt -= dt;
+      if (nextBolt <= 0) { bolt = makeBolt(); flash = 1; nextBolt = rnd(2.5, 8) * (1.3 - st.intensity * .5); }
+    }
+    if (bolt) {
+      bolt.age += dt;
+      if (bolt.age > bolt.life) bolt = null;
+      else {
+        if (Math.random() < .08) flash = Math.max(flash, .6);
+        var a = (1 - bolt.age / bolt.life) * (Math.random() < .3 ? .4 : 1);
+        ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        [[12,'170,180,255',.18],[5,'200,210,255',.45],[1.8,'255,255,255',1]].forEach(function(s){
+          ctx.lineWidth = s[0] * sc;
+          bolt.p.forEach(function(path, pi){
+            ctx.strokeStyle = 'rgba(' + s[1] + ',' + s[2] * a * (pi ? .6 : 1) + ')';
+            ctx.beginPath(); path.forEach(function(p, k){ if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+          });
+        });
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    if (flash > 0) {
+      ctx.fillStyle = 'rgba(215,225,255,' + flash * .45 + ')'; ctx.fillRect(0, 0, W, H);
+      flash = Math.max(0, flash - dt * 3.5);
+    }
+  }
+  function drawGlass(dt){
+    glass.forEach(function(d, i){
+      if (!d.v && Math.random() < dt * .05) { d.v = rnd(30, 100) * sc; d.sy = d.y; }
+      if (d.v) {
+        d.y += d.v * dt; d.x += Math.sin(t * 3 + i) * .25;
+        ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = d.r * .7;
+        ctx.beginPath(); ctx.moveTo(d.x, d.sy); ctx.lineTo(d.x, d.y); ctx.stroke();
+        if (d.y > hero.y + hero.h + 10) glass[i] = newGlass();
+      }
+      var g = ctx.createRadialGradient(d.x - d.r * .3, d.y - d.r * .35, d.r * .1, d.x, d.y, d.r);
+      g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(.6, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,.28)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  var paused = false;
+  function frame(ts){
+    requestAnimationFrame(frame);
+    if (paused || !W || ts - last < 1000 / CFG.fps - 2) return;
+    var dt = Math.min((ts - last) / 1000, .1); last = ts; t += dt;
+    ctx.drawImage(skyBuf, 0, 0);
+    drawStars(dt);
+    if (st.phase === 'night') drawMoon(); else drawSun();
+    drawClouds(dt);
+    drawFog(dt);
+    drawRain(dt);
+    drawSnow(dt);
+    drawStorm(dt);
+    drawGlass(dt);
+    ctx.drawImage(vig, 0, 0);
+  }
+  requestAnimationFrame(frame);
+
+  return {
+    resize: resize,
+    pause: function(p){ paused = !!p; },
+    set: function(s){ for (var k in s) st[k] = s[k]; if (W) rebuild(false); }
+  };
+})();
+
+/* ---------- Sky helpers ---------- */
+var COVER = {clear:0, partly:.45, cloudy:.95, fog:.6, rain:.85, snow:.85, storm:1};
+function moonPhase(d){
+  var p = ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1;
+  return p < 0 ? p + 1 : p;
+}
+function moonName(p){
+  var n = [[.03,'New moon'],[.22,'Waxing crescent'],[.28,'First quarter'],[.47,'Waxing gibbous'],[.53,'Full moon'],[.72,'Waning gibbous'],[.78,'Last quarter'],[.97,'Waning crescent'],[1.01,'New moon']];
+  for (var i = 0; i < n.length; i++) if (p < n[i][0]) return n[i][1];
+}
+function skyPhase(){
+  if (!sun) { var h = new Date().getHours(); return h >= 7 && h < 19 ? 'day' : 'night'; }
+  var now = Date.now(), m = 45 * 60000;
+  if (Math.abs(now - sun.rise) < m) return 'dawn';
+  if (Math.abs(now - sun.set) < m) return 'dusk';
+  return now > sun.rise && now < sun.set ? 'day' : 'night';
+}
+var Q = new URLSearchParams(location.search), forced = Q.get('wx'), demo = Q.has('demo'), skyLock = !!(forced || demo);
+var PRESETS = [
+  {kind:'clear', phase:'day', cover:0, intensity:0, label:'Clear'},
+  {kind:'partly', phase:'day', cover:.45, intensity:0, label:'Partly cloudy'},
+  {kind:'rain', phase:'day', cover:.85, intensity:.65, label:'Rain'},
+  {kind:'storm', phase:'day', cover:1, intensity:1, label:'Thunderstorm'},
+  {kind:'snow', phase:'day', cover:.85, intensity:.7, label:'Snow'},
+  {kind:'fog', phase:'dawn', cover:.6, intensity:0, label:'Fog'},
+  {kind:'clear', phase:'dusk', cover:.1, intensity:0, label:'Clear'},
+  {kind:'clear', phase:'night', cover:0, intensity:0, label:'Clear'},
+  {kind:'rain', phase:'night', cover:.85, intensity:1, label:'Heavy rain'}
+];
+
+/* ---------- Private settings (encrypted; unlocked by ?p=password) ---------- */
+var SECRET = ''; // @secret
+function b64e(u){ var s = ''; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+function b64d(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function deriveKey(pw, salt){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256'}, k, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  });
+}
+function unlock(){
+  var pw = Q.get('p');
+  if (!pw || !SECRET || !window.crypto || !crypto.subtle) return Promise.resolve();
+  var raw = b64d(SECRET), salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+  return deriveKey(pw, salt).then(function(k){ return crypto.subtle.decrypt({name: 'AES-GCM', iv: iv}, k, ct); }).then(function(pt){
+    var o = JSON.parse(new TextDecoder().decode(pt));
+    if (o.octo) CFG.octopus.apiKey = o.octo;
+    if (o.acct) CFG.octopus.account = o.acct;
+    if (o.cat) CFG.cat.url = 'https://script.google.com/macros/s/' + o.cat + '/exec';
+  }).catch(function(e){ console.warn('Unlock failed – wrong ?p= password?', e); });
+}
+function showSetup(){
+  Sky.pause(true);
+  var st = document.createElement('style');
+  st.textContent = '#setup{position:fixed;inset:0;z-index:50;background:#111;color:#eee;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:40px 16px;font-size:17px;text-shadow:none}' +
+    '#setup .sbox{max-width:640px;width:100%}#setup h2{margin:0 0 8px}#setup p{color:#aaa;margin:0 0 20px}#setup label{display:block;margin:0 0 14px}' +
+    '#setup input{display:block;width:100%;margin-top:6px;padding:10px;font-size:16px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}' +
+    '#setup button{font-size:17px;padding:10px 18px;background:#2e7d32;color:#fff;border-radius:8px;margin-top:6px}' +
+    '#setup .out{margin-top:22px;padding:16px;background:#1d1d1d;border-radius:10px;line-height:1.6}#setup code{background:#000;padding:4px 8px;border-radius:6px;word-break:break-all;font-size:18px;color:#9f9}' +
+    '#setup a{color:#8cf}';
+  document.head.appendChild(st);
+  var d = document.createElement('div'); d.id = 'setup';
+  d.innerHTML = '<div class="sbox"><h2>Private link setup</h2><p>Your details get locked inside the page. Only a short password goes in the panel link.</p>' +
+    '<label>Octopus API key<input id="sOcto" placeholder="sk_live_…" autocomplete="off"></label>' +
+    '<label>Octopus account number<input id="sAcct" placeholder="A-…" autocomplete="off"></label>' +
+    '<label>Cat tracker ID (or the whole …/exec link)<input id="sCat" placeholder="AKfycb…" autocomplete="off"></label>' +
+    '<button id="sGo">Create</button><div id="sOut"></div></div>';
+  document.body.appendChild(d);
+  $('sGo').addEventListener('click', function(){
+    var cat = $('sCat').value.trim(), m = cat.match(/\/s\/([^\/]+)\/exec/);
+    var o = {octo: $('sOcto').value.trim().replace(/['"]/g, ''), acct: $('sAcct').value.trim(), cat: m ? m[1] : cat};
+    if (!o.octo || !o.acct || !o.cat) { $('sOut').innerHTML = '<div class="out">Fill in all three boxes.</div>'; return; }
+    var chars = 'abcdefghjkmnpqrstuvwxyz23456789', rb = crypto.getRandomValues(new Uint8Array(10)), pw = '';
+    for (var i = 0; i < 10; i++) pw += chars[rb[i] % chars.length];
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    deriveKey(pw, salt).then(function(k){ return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, k, new TextEncoder().encode(JSON.stringify(o))); }).then(function(ct){
+      var all = new Uint8Array(28 + ct.byteLength); all.set(salt, 0); all.set(iv, 16); all.set(new Uint8Array(ct), 28);
+      var blob = b64e(all);
+      return fetch(location.pathname, {cache: 'no-store'}).then(function(r){ return r.text(); }).then(function(src){
+        var out = src.replace(/var SECRET = '[^']*'; \/\/ @secret/, "var SECRET = '" + blob + "'; // @secret");
+        var url = URL.createObjectURL(new Blob([out], {type: 'text/html'})), link = location.origin + location.pathname + '?p=' + pw;
+        $('sOut').innerHTML = '<div class="out"><b>1.</b> <a id="sDl" href="' + url + '" download="index.html">Download the new index.html</a> and upload it to GitHub (it replaces the old one).<br>' +
+          '<b>2.</b> Wait 1–2 minutes, then put this link on the panel:<br><code>' + link + '</code><br>' +
+          '<b>3.</b> Save this password somewhere safe: <code>' + pw + '</code><br><span style="color:#aaa">Run this setup again any time you change a key; you\'ll get a new password.</span></div>';
+      });
+    }).catch(function(e){ $('sOut').innerHTML = '<div class="out">Something went wrong: ' + e.message + '</div>'; });
+  });
+}
+var READY = Q.has('setup') ? new Promise(function(){}) : unlock();
+
+/* ---------- Lines ---------- */
+LINES.forEach(function(l){
+  var el = document.createElement('div');
+  el.className = 'line card'; el.id = 'line-' + l.id;
+  el.innerHTML = '<span class="bar" style="background:' + l.colour + '"></span><div class="name"><span></span><i class="ti ti-calendar-off" title="Weekend closure" style="visibility:hidden"></i></div><div class="st mut">–</div><div class="belt"><span></span></div>';
+  el.querySelector('.name span').textContent = l.name;
+  $('lines').insertBefore(el, $('rail'));
+});
+var LINE_INFO = {};
+function stripUrls(r){ return (r || '').replace(/(https?:\/\/|www\.)\S+/gi, '').replace(/\s+/g, ' ').replace(/^[\s:;,.-]+|[\s:;,-]+$/g, '').trim(); }
+function cleanReason(r){ return stripUrls((r || '').replace(/^\s*(?!https?:)[^:]{2,40}:\s*/, '')); }
+function railReason(r){ var t = stripUrls((r || '').replace(/^\s*c2c\s*:\s*/i, '')); return t.length > 3 ? t : (r ? 'Amended timetable – check National Rail' : ''); }
+function renderBelt(id){
+  var el = $('line-' + id); if (!el) return;
+  var info = LINE_INFO[id] || {}, parts = [], seen = {};
+  (info.now || []).forEach(function(r){ if (!seen[r]) { seen[r] = 1; parts.push(r); } });
+  (info.weekend || []).forEach(function(r){ if (!seen[r]) { seen[r] = 1; parts.push('<b>Weekend:</b> ' + r); } });
+  var belt = el.querySelector('.belt'), span = belt.querySelector('span');
+  if (!parts.length) { belt.className = 'belt'; span.innerHTML = ''; el.classList.remove('has-belt'); return; }
+  var html = parts.map(function(p){ return p.replace(/&(?!amp;)/g, '&amp;').replace(/<(?!\/?b>)/g, '&lt;'); }).join('&nbsp;&nbsp;•&nbsp;&nbsp;');
+  if (span.innerHTML !== html) {
+    span.innerHTML = html;
+    span.style.animationDuration = Math.max(12, Math.round(span.textContent.length * .17)) + 's';
+  }
+  belt.className = 'belt on'; el.classList.add('has-belt');
+}
+function sevClass(s){
+  if (s === 10 || s === 18 || s === 19) return 'good';
+  if (s === 20) return 'mut';
+  if (s === 9 || s === 7 || s === 8 || s === 0) return 'warn';
+  return 'bad';
+}
+function loadLines(){
+  var ids = LINES.map(function(l){ return l.id; }).join(',');
+  return getJSON(tfl('/Line/' + ids + '/Status')).then(function(data){
+    data.forEach(function(line){
+      var sts = line.lineStatuses || [], pick = sts[0];
+      sts.forEach(function(s){ if (s.statusSeverity < 10 && (!pick || pick.statusSeverity >= 10 || s.statusSeverity < pick.statusSeverity)) pick = s; });
+      var el = $('line-' + line.id); if (!el || !pick) return;
+      var st = el.querySelector('.st');
+      st.textContent = pick.statusSeverityDescription;
+      st.className = 'st ' + sevClass(pick.statusSeverity);
+      LINE_INFO[line.id] = LINE_INFO[line.id] || {};
+      LINE_INFO[line.id].now = sts.filter(function(x){ return x.statusSeverity !== 10 && x.reason; }).map(function(x){ return cleanReason(x.reason); });
+      renderBelt(line.id);
+      var bad = sts.filter(function(x){ return x.statusSeverity <= 6 && x.statusSeverity !== 4; })[0], nm = (LINES.filter(function(l){ return l.id === line.id; })[0] || {}).name || line.name;
+      HINTS.tube = HINTS.tube.filter(function(hh){ return hh.id !== line.id; });
+      if (bad) HINTS.tube.push({id: line.id, icon: 'train', text: nm + ' ' + bad.statusSeverityDescription.toLowerCase() + ' – leave early'});
+    });
+    renderHint(true);
+  });
+}
+function loadWeekend(){
+  var now = new Date(), day = now.getDay(), start = new Date(now), end;
+  if (day !== 6 && day !== 0) start.setDate(now.getDate() + (6 - day));
+  end = new Date(start); end.setDate(start.getDate() + (start.getDay() === 6 ? 1 : 0));
+  var ids = LINES.map(function(l){ return l.id; }).join(',');
+  return getJSON(tfl('/Line/' + ids + '/Status/' + ymd(start) + '/to/' + ymd(end))).then(function(data){
+    data.forEach(function(line){
+      var cl = (line.lineStatuses || []).filter(function(s){ return s.statusSeverity >= 1 && s.statusSeverity <= 5; }), closed = cl.length > 0;
+      LINE_INFO[line.id] = LINE_INFO[line.id] || {};
+      LINE_INFO[line.id].weekend = cl.filter(function(s){ return s.reason; }).map(function(s){ return cleanReason(s.reason); });
+      renderBelt(line.id);
+      var el = $('line-' + line.id); if (el) el.querySelector('.name i').style.visibility = closed ? 'visible' : 'hidden';
+    });
+  });
+}
+
+/* ---------- Octopus Energy ---------- */
+var OCT = {meters: null, deviceId: undefined, sum: {}, days: {}, rates: {}, today: {}, standby: null, liveBuf: [], gasDeviceId: null, bal: null, nowRate: null, err: null};
+var OCT_API = 'https://api.octopus.energy';
+function useRelay(){ return !!CFG.octopus.relay; }
+function octBase(){ return useRelay() ? CFG.octopus.relay.replace(/\/+$/, '') : OCT_API; }
+function octHeaders(){ return useRelay() ? {'X-Relay-Key': CFG.octopus.relayKey} : {Authorization: 'Basic ' + btoa(CFG.octopus.apiKey + ':')}; }
+function octGet(path){
+  return fetch(octBase() + path, {headers: octHeaders(), cache: 'no-store'})
+    .then(function(r){ if (r.status === 403 && useRelay()) throw new Error('relay key mismatch'); if (r.status === 401) throw new Error('API key not accepted'); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+function octAll(path){
+  var out = [];
+  function page(u){ return octGet(u).then(function(d){ out = out.concat(d.results || []); return d.next ? page(d.next.replace(/^https?:\/\/[^/]+/, '')) : out; }); }
+  return page(path);
+}
+var gqlTok = null, gqlTokAt = 0;
+function gqlToken(force){
+  if (!force && gqlTok && Date.now() - gqlTokAt < 50 * 60000) return Promise.resolve(gqlTok);
+  return fetch(OCT_API + '/v1/graphql/', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: 'mutation($k:String!){obtainKrakenToken(input:{APIKey:$k}){token}}', variables: {k: CFG.octopus.apiKey}})})
+    .then(function(r){ return r.json(); }).then(function(j){
+      if (!j.data || !j.data.obtainKrakenToken) throw new Error('API key not accepted');
+      gqlTok = j.data.obtainKrakenToken.token; gqlTokAt = Date.now(); return gqlTok;
+    });
+}
+function gql(query, vars){
+  var body = JSON.stringify({query: query, variables: vars || {}});
+  function send(h){
+    return fetch(octBase() + '/v1/graphql/', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, h), body: body})
+      .then(function(r){ return r.json(); });
+  }
+  function done(j){ if (j.errors) throw new Error(j.errors[0].message); if (j.error) throw new Error(j.error); return j.data; }
+  if (useRelay()) return send({'X-Relay-Key': CFG.octopus.relayKey}).then(done);
+  return gqlToken().then(function(t){ return send({Authorization: t}); }).then(function(j){
+    if (j.errors && /JWT|expired|Signature/i.test(j.errors[0].message)) return gqlToken(true).then(function(t){ return send({Authorization: t}); });
+    return j;
+  }).then(done);
+}
+function productOf(tariff){ return tariff.split('-').slice(2, -1).join('-'); }
+function activeAgreement(ags){
+  var now = new Date();
+  return (ags || []).filter(function(a){ return new Date(a.valid_from) <= now && (!a.valid_to || new Date(a.valid_to) > now); })[0];
+}
+function discoverMeters(){
+  return octGet('/v1/accounts/' + CFG.octopus.account + '/').then(function(acc){
+    var prop = (acc.properties || []).filter(function(p){ return !p.moved_out_at; })[0] || (acc.properties || [])[0];
+    if (!prop) throw new Error('No property on account');
+    var list = [];
+    (prop.electricity_meter_points || []).filter(function(m){ return !m.is_export; }).forEach(function(m){
+      var ag = activeAgreement(m.agreements); if (!ag) return;
+      list.push({fuel: 'electricity', id: m.mpan, serials: (m.meters || []).map(function(x){ return x.serial_number; }).reverse(), tariff: ag.tariff_code});
+    });
+    (prop.gas_meter_points || []).forEach(function(m){
+      var ag = activeAgreement(m.agreements); if (!ag) return;
+      list.push({fuel: 'gas', id: m.mprn, serials: (m.meters || []).map(function(x){ return x.serial_number; }).reverse(), tariff: ag.tariff_code});
+    });
+    OCT.meters = list;
+  });
+}
+function fixedRate(p){ return (p === '' || p == null || isNaN(+p)) ? null : [{valid_from: '2000-01-01T00:00:00Z', valid_to: null, value_inc_vat: +p}]; }
+function localDay(d){ return d.toLocaleDateString('en-CA'); }
+function rateAt(rates, t){
+  for (var i = 0; i < rates.length; i++) {
+    var r = rates[i];
+    if (new Date(r.valid_from) <= t && (!r.valid_to || new Date(r.valid_to) > t)) return r.value_inc_vat;
+  }
+  return null;
+}
+function meterDay(m){
+  var to = new Date(), from = new Date(to.getTime() - 32 * 864e5), q = '?period_from=' + from.toISOString() + '&period_to=' + to.toISOString() + '&page_size=25000&order_by=period';
+  var base = '/v1/' + m.fuel + '-meter-points/' + m.id + '/meters/';
+  function trySerial(i){
+    if (i >= m.serials.length) return Promise.resolve([]);
+    return octAll(base + m.serials[i] + '/consumption/' + q).then(function(r){ if (r.length) { m.serials = [m.serials[i]]; return r; } return trySerial(i + 1); });
+  }
+  var tp = '/v1/products/' + productOf(m.tariff) + '/' + m.fuel + '-tariffs/' + m.tariff;
+  var rq = '?period_from=' + from.toISOString() + '&period_to=' + new Date(to.getTime() + 864e5).toISOString() + '&page_size=1500';
+  return Promise.all([trySerial(0), octAll(tp + '/standard-unit-rates/' + rq).catch(function(){ return []; }), octAll(tp + '/standing-charges/' + rq).catch(function(){ return []; })])
+    .then(function(r){
+      var cons = r[0], unit = r[1], stand = r[2];
+      if (m.fuel === 'electricity') { unit = fixedRate(CFG.octopus.elecUnitP) || unit; stand = fixedRate(CFG.octopus.elecStandingP) || stand; }
+      var factor = (m.fuel === 'gas' && CFG.octopus.gasInM3) ? 1.02264 * 39.5 / 3.6 : 1;
+      var byDay = {}, today = localDay(new Date());
+      if (m.fuel === 'electricity') OCT.nowRate = rateAt(unit, new Date());
+      OCT.rates[m.fuel] = {unit: unit, stand: stand};
+      cons.forEach(function(c){
+        var t = new Date(c.interval_start), k = localDay(t), d = byDay[k] = byDay[k] || {kwh: 0, pence: 0, n: 0, priced: true, first: t};
+        var kwh = c.consumption * factor, rt = rateAt(unit, t);
+        d.kwh += kwh; d.n++; if (rt == null) d.priced = false; else d.pence += kwh * rt;
+      });
+      var days = {};
+      Object.keys(byDay).forEach(function(k){
+        var d = byDay[k]; if (k >= today || d.n < 44) return;
+        var sc = rateAt(stand, d.first);
+        days[k] = {kwh: d.kwh, pounds: d.priced && unit.length ? (d.pence + (sc || 0)) / 100 : null};
+      });
+      OCT.days[m.fuel] = days;
+      var last = Object.keys(days).sort().pop();
+      return last ? {day: last, kwh: days[last].kwh, pounds: days[last].pounds} : null;
+    });
+}
+function loadOctopus(){
+  if (!CFG.octopus.apiKey && !(CFG.octopus.relay && CFG.octopus.relayKey)) { OCT.err = 'Octopus key missing – check the link'; renderEnergy(); return Promise.resolve(); }
+  var p = OCT.meters ? Promise.resolve() : discoverMeters();
+  return p.then(function(){
+    var jobs = OCT.meters.map(function(m){ return meterDay(m).then(function(r){ OCT.sum[m.fuel] = r; }); });
+    var dev = '{meterPoint{meters(includeInactive:false){smartDevices{deviceId}}}}';
+    jobs.push(gql('query($a:String!){account(accountNumber:$a){balance electricityAgreements(active:true)' + dev + ' gasAgreements(active:true)' + dev + '}}', {a: CFG.octopus.account})
+      .then(function(d){
+        OCT.bal = d.account.balance;
+        function firstDev(ags){ var id = null; (ags || []).forEach(function(ag){ ((ag.meterPoint || {}).meters || []).forEach(function(mt){ (mt.smartDevices || []).forEach(function(sd){ if (!id) id = sd.deviceId; }); }); }); return id; }
+        OCT.gasDeviceId = firstDev(d.account.gasAgreements);
+        if (OCT.deviceId === undefined) {
+          OCT.deviceId = firstDev(d.account.electricityAgreements);
+          if (OCT.deviceId) { liveBackfill(); loadLive(); setInterval(loadLive, CFG.octopus.liveSecs * 1000); setInterval(loadToday, 5 * 60000); }
+        }
+      }).catch(function(e){ console.warn('Octopus GraphQL', e); }));
+    return Promise.all(jobs).then(loadToday);
+  }).then(function(){ OCT.err = null; renderEnergy(); if ($('ev').className) renderEV(); }, function(e){
+    OCT.err = e instanceof TypeError ? (useRelay() ? 'Can\'t reach relay – check the URL' : 'Browser blocked Octopus – try Chrome') : 'Octopus: ' + e.message; renderEnergy(); throw e;
+  });
+}
+
+/* Live (Home Mini) */
+try { OCT.liveBuf = JSON.parse(localStorage.getItem('hd_live') || '[]').map(function(x){ return {t: x.t, w: x.w}; }); } catch (e) { OCT.liveBuf = []; }
+function pushLive(t, w){
+  var buf = OCT.liveBuf, last = buf[buf.length - 1];
+  if (last && Math.abs(last.t - t) < 5000) return;
+  buf.push({t: t, w: w}); buf.sort(function(a, b){ return a.t - b.t; });
+  var cut = Date.now() - 60 * 60000;
+  while (buf.length && buf[0].t < cut) buf.shift();
+  try { localStorage.setItem('hd_live', JSON.stringify(buf)); } catch (e) {}
+}
+function liveBackfill(){
+  var end = new Date(), start = new Date(end - 60 * 60000);
+  gql('query($d:String!,$s:DateTime!,$e:DateTime!){smartMeterTelemetry(deviceId:$d,grouping:ONE_MINUTE,start:$s,end:$e){readAt demand}}', {d: OCT.deviceId, s: start.toISOString(), e: end.toISOString()})
+    .then(function(d){ (d.smartMeterTelemetry || []).forEach(function(r){ if (r.demand != null) pushLive(new Date(r.readAt).getTime(), +r.demand); }); renderEnergy(); })
+    .catch(function(e){ console.warn('Home Mini backfill', e); });
+}
+function loadLive(){
+  if (!OCT.deviceId || document.hidden || (quiet() && !skyLock)) return;
+  gql('query($d:String!){smartMeterTelemetry(deviceId:$d){readAt demand}}', {d: OCT.deviceId}).then(function(d){
+    var t = (d.smartMeterTelemetry || []).slice(-1)[0];
+    OCT.live = t && t.demand != null ? {w: +t.demand, at: new Date(t.readAt)} : null;
+    if (OCT.live) pushLive(OCT.live.at.getTime(), OCT.live.w);
+    renderEnergy();
+  }).catch(function(e){ console.warn('Home Mini', e); });
+}
+function telemetryHH(dev, start, end){
+  return gql('query($d:String!,$s:DateTime!,$e:DateTime!){smartMeterTelemetry(deviceId:$d,grouping:HALF_HOURLY,start:$s,end:$e){readAt consumptionDelta}}', {d: dev, s: start.toISOString(), e: end.toISOString()})
+    .then(function(d){ return (d.smartMeterTelemetry || []).filter(function(r){ return r.consumptionDelta != null; }); });
+}
+function costToday(slots, fuel, midnight){
+  var r = OCT.rates[fuel] || {unit: [], stand: []}, kwh = 0, pence = 0, priced = r.unit.length > 0;
+  slots.forEach(function(x){ var k = x.consumptionDelta / 1000, rt = rateAt(r.unit, new Date(x.readAt)); kwh += k; if (rt == null) priced = false; else pence += k * rt; });
+  var sc = rateAt(r.stand, midnight);
+  return {kwh: kwh, pounds: priced ? (pence + (sc || 0)) / 100 : null};
+}
+function loadToday(){
+  if (!OCT.deviceId) return Promise.resolve();
+  var now = new Date(), midnight = new Date(now); midnight.setHours(0, 0, 0, 0);
+  var yday = new Date(midnight.getTime() - 864e5);
+  var jobs = [telemetryHH(OCT.deviceId, yday, now).then(function(sl){
+    var today = sl.filter(function(x){ return new Date(x.readAt) >= midnight; });
+    OCT.today.electricity = today.length ? costToday(today, 'electricity', midnight) : null;
+    var nightStart = now.getHours() >= 6 ? midnight : yday, nightEnd = new Date(nightStart.getTime() + 5 * 36e5);
+    var night = sl.filter(function(x){ var t = new Date(x.readAt); return t >= nightStart && t < nightEnd; }).map(function(x){ return x.consumptionDelta * 2; }).sort(function(a, b){ return a - b; });
+    if (night.length >= 6) OCT.standby = night[1];
+  })];
+  if (OCT.gasDeviceId) jobs.push(telemetryHH(OCT.gasDeviceId, midnight, now).then(function(sl){
+    OCT.today.gas = sl.length ? costToday(sl, 'gas', midnight) : null;
+  }).catch(function(){ OCT.today.gas = null; }));
+  return Promise.all(jobs).then(renderEnergy, function(e){ console.warn('Today so far', e); });
+}
+function gasOffline(){
+  if (!OCT.meters || !OCT.meters.some(function(m){ return m.fuel === 'gas'; })) return false;
+  if (OCT.today.gas) return false;
+  var last = Object.keys(OCT.days.gas || {}).sort().pop();
+  return !last || (Date.now() - new Date(last + 'T12:00')) > 3 * 864e5;
+}
+function drawSpark(){
+  var svg = $('eSpark'), buf = OCT.liveBuf, now = Date.now();
+  if (buf.length < 3) { svg.innerHTML = ''; return; }
+  var max = Math.max.apply(null, buf.map(function(x){ return x.w; })) || 1, t0 = now - 60 * 60000;
+  var pts = buf.map(function(x){ return [Math.max(0, (x.t - t0) / 36e5 * 400), 96 - x.w / max * 80]; });
+  var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  svg.innerHTML = '<path d="' + line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' 100 L' + pts[0][0].toFixed(1) + ' 100 Z" fill="var(--temp)" opacity=".13"></path>' +
+    '<path d="' + line + '" fill="none" stroke="var(--temp)" stroke-width="1.6" opacity=".55" vector-effect="non-scaling-stroke"></path>';
+}
+function gbp(v){ return '£' + v.toFixed(2); }
+function fmtW(w){ return w >= 1000 ? (w / 1000).toFixed(1) + ' kW' : Math.round(w) + ' W'; }
+function kwhTxt(k){ return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10) + ' kWh'; }
+function renderEnergy(){
+  var main = $('eMain'), sub = $('eSub'), l1 = $('eLine1'), l2 = $('eLine2'), l3 = $('eLine3'), lab = $('eLabel');
+  drawSpark();
+  if (OCT.err) { main.textContent = '–'; main.className = 'v'; sub.textContent = ''; l1.textContent = OCT.err; l2.textContent = l3.textContent = ''; return; }
+  var e = OCT.sum.electricity, g = OCT.sum.gas, total = (e && e.pounds || 0) + (g && g.pounds || 0), rate = OCT.nowRate;
+  var live = OCT.live && (Date.now() - OCT.live.at) < 5 * 60000;
+  var cmp = '';
+  if (e && total) {
+    var vals = {};
+    ['electricity', 'gas'].forEach(function(f){ Object.keys(OCT.days[f] || {}).forEach(function(k){ if (k !== e.day) vals[k] = (vals[k] || 0) + ((OCT.days[f][k] || {}).pounds || 0); }); });
+    var ks = Object.keys(vals).sort().slice(-30), avg = ks.reduce(function(a, k){ return a + vals[k]; }, 0) / (ks.length || 1);
+    if (ks.length >= 5 && avg > 0) {
+      var pct = Math.round((total - avg) / avg * 100);
+      cmp = Math.abs(pct) < 2 ? '<span class="cmp">≈ avg</span>' : '<span class="cmp ' + (pct < 0 ? 'down' : 'up') + '">' + (pct < 0 ? '↓' : '↑') + Math.abs(pct) + '%</span>';
+    }
+  }
+  var yLabel = e ? (e.day === localDay(new Date(Date.now() - 864e5)) ? 'Yesterday' : new Date(e.day + 'T12:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'})) : 'Energy';
+  if (live) {
+    lab.textContent = 'Using now';
+    main.textContent = fmtW(OCT.live.w); main.className = 'v live';
+    sub.innerHTML = rate != null ? '≈ <b>' + Math.max(1, Math.round(OCT.live.w / 1000 * rate)) + 'p</b> per hour' : '';
+  } else {
+    lab.innerHTML = yLabel + ' ' + cmp;
+    main.textContent = total ? gbp(total) : '–'; main.className = 'v';
+    sub.innerHTML = rate != null ? '<b>' + rate.toFixed(1) + 'p</b>/kWh' : '';
+  }
+  var te = OCT.today.electricity, tg = OCT.today.gas, gasTxt = '';
+  if (tg) gasTxt = ' · <i class="ti ti-flame"></i> ' + kwhTxt(tg.kwh) + (tg.pounds != null ? ' <b>' + gbp(tg.pounds) + '</b>' : '');
+  else if (gasOffline()) gasTxt = ' · <span class="off"><i class="ti ti-flame"></i> gas meter offline</span>';
+  l1.innerHTML = te ? 'Today <i class="ti ti-bolt"></i> ' + kwhTxt(te.kwh) + (te.pounds != null ? ' <b>' + gbp(te.pounds) + '</b>' : '') + gasTxt
+    : (function(){
+        function part(icon, s){ return s ? '<i class="ti ti-' + icon + '"></i> ' + kwhTxt(s.kwh) + (s.pounds != null ? ' <b>' + gbp(s.pounds) + '</b>' : '') : ''; }
+        return [part('bolt', e), g ? part('flame', g) : (gasOffline() ? '<span class="off"><i class="ti ti-flame"></i> gas meter offline</span>' : '')].filter(Boolean).join(' · ');
+      })();
+  l2.innerHTML = OCT.standby != null ? 'Standby <b>' + fmtW(OCT.standby) + '</b>' + (rate != null ? ' ≈ ' + gbp(OCT.standby / 1000 * 24 * rate / 100) + '/day' : '') : '';
+  var bits = [];
+  if (live && total) bits.push(yLabel + ' <b>' + gbp(total) + '</b> ' + cmp);
+  if (OCT.bal != null) bits.push('<b>' + gbp(Math.abs(OCT.bal) / 100) + '</b> ' + (OCT.bal >= 0 ? 'credit' : 'owed'));
+  l3.innerHTML = bits.join(' · ');
+}
+
+/* ---------- Octopus Saving Sessions ---------- */
+var OCTO_APP = 'intent://#Intent;package=energy.octopus.octopusenergy.android;S.browser_fallback_url=https%3A%2F%2Foctopus.energy%2Fdashboard%2F;end';
+function dayWord(d){
+  var t = new Date(); t.setHours(0, 0, 0, 0);
+  var x = new Date(d); x.setHours(0, 0, 0, 0);
+  var diff = Math.round((x - t) / 864e5);
+  return diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : d.toLocaleDateString('en-GB', {weekday: 'short'});
+}
+var SS_TYPES = {TURN_DOWN: 'Power Down', TURN_UP: 'Free electricity', WEEKEND_HAPPY_HOUR: 'Happy Hour'};
+function loadSavingSessions(){
+  var pill = $('ssPill');
+  if (!CFG.octopus.apiKey && !CFG.octopus.relay) return Promise.resolve();
+  var q = 'query($a:String!){savingSessions{events(includeDev:false){id code startAt endAt eventType targetRegion{regionId}}' +
+    ' account(accountNumber:$a){signedUpMeterPoint{regionId} hasJoinedCampaign joinedEvents{eventId startAt endAt eventType}}}}';
+  return gql(q, {a: CFG.octopus.account}).then(function(d){
+    var ss = d.savingSessions || {}, acc = ss.account || {}, now = Date.now(), soon = now + 72 * 36e5;
+    var region = acc.signedUpMeterPoint && acc.signedUpMeterPoint.regionId != null ? String(acc.signedUpMeterPoint.regionId) : null;
+    var joined = (acc.joinedEvents || []).filter(function(j){ return new Date(j.endAt) > now; });
+    var list = joined.map(function(j){ return {id: String(j.eventId), startAt: j.startAt, endAt: j.endAt, eventType: j.eventType, joined: true}; });
+    (ss.events || []).forEach(function(ev){
+      if (new Date(ev.endAt) <= now || new Date(ev.startAt) > soon) return;
+      var regs = (ev.targetRegion || []).map(function(r){ return String(r.regionId); });
+      if (regs.length && region && regs.indexOf(region) < 0) return;
+      if (list.some(function(x){ return x.id === String(ev.id) || x.startAt === ev.startAt; })) return;
+      list.push({id: String(ev.id), startAt: ev.startAt, endAt: ev.endAt, eventType: ev.eventType, joined: false});
+    });
+    list.sort(function(a, b){ return new Date(a.startAt) - new Date(b.startAt); });
+    var ev = list[0];
+    if (!ev) { pill.className = ''; return; }
+    var st = new Date(ev.startAt), en = new Date(ev.endAt), live = st <= now, name = SS_TYPES[ev.eventType] || 'Saving Session';
+    var action = ev.joined ? ' · joined' : ev.eventType === 'WEEKEND_HAPPY_HOUR' ? ' · tap to book' : ' · tap to join';
+    pill.innerHTML = '<i class="ti ti-' + (ev.joined ? 'check' : 'bolt') + '"></i> ' + name + ' ' + (live ? 'now until ' + hm(en) : dayWord(st) + ' ' + hm(st) + '–' + hm(en)) + action;
+    pill.href = OCTO_APP; pill.className = 'on' + (ev.joined ? ' joined' : '');
+  }).catch(function(e){ console.warn('Saving Sessions', e); pill.className = ''; });
+}
+
+/* ---------- Met Office warnings ---------- */
+function loadWarnings(){
+  var box = $('wxWarn');
+  return fetch(CFG.warnings, {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(function(txt){
+    var xml = new DOMParser().parseFromString(txt, 'text/xml'), items = Array.prototype.slice.call(xml.getElementsByTagName('item'));
+    var rank = {red: 3, amber: 2, yellow: 1}, ws = items.map(function(it){
+      function g(t){ var n = it.getElementsByTagName(t)[0]; return n ? n.textContent.trim() : ''; }
+      var title = g('title'), desc = g('description').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), all = title + ' ' + desc;
+      var lvl = ((all.match(/\b(red|amber|yellow)\b/i) || [])[1] || 'yellow').toLowerCase();
+      var type = (all.match(/warning of ([a-z ,&]+?)(?: affecting| for |:|$)/i) || [])[1] || 'weather';
+      var valid = (desc.match(/valid (?:from )?(.+?)(?:\.|$)/i) || [])[1] || '';
+      return {lvl: lvl, type: type.trim(), valid: valid, desc: desc, link: g('link')};
+    }).filter(function(w){ return w.desc || w.type; }).sort(function(a, b){ return rank[b.lvl] - rank[a.lvl]; });
+    if (!ws.length) { box.className = ''; return; }
+    var w = ws[0], type = w.type.charAt(0).toUpperCase() + w.type.slice(1);
+    box.className = 'on ' + w.lvl; box.href = w.link || 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings';
+    box.innerHTML = '<i class="ti ti-alert-triangle"></i><b>' + w.lvl.charAt(0).toUpperCase() + w.lvl.slice(1) + ' warning · ' + type + '</b><span class="wd"></span>' + (ws.length > 1 ? '<span class="more">+' + (ws.length - 1) + ' more</span>' : '');
+    var pv = w.valid.replace(/(\d{2})(\d{2}) (\w{3}) \d{1,2} \w{3}/g, function(m, h, mi, d){ return d + ' ' + h + ':' + mi; }).replace(/^from /i, '').replace(/ to /i, ' – ');
+    box.querySelector('.wd').textContent = w.valid ? pv : w.desc;
+  }).catch(function(e){ console.warn('Met Office warnings', e); box.className = ''; });
+}
+
+/* ---------- Energy 30-day view ---------- */
+var EV = {mode: 'pounds', timer: null, sel: null};
+function evDays(){
+  var keys = {};
+  ['electricity', 'gas'].forEach(function(f){ Object.keys(OCT.days[f] || {}).forEach(function(k){ keys[k] = 1; }); });
+  return Object.keys(keys).sort().slice(-30).map(function(k){
+    var e = (OCT.days.electricity || {})[k] || {}, g = (OCT.days.gas || {})[k] || {};
+    return {day: k, e: e, g: g};
+  });
+}
+function evVal(o){ return EV.mode === 'kwh' ? (o.kwh || 0) : (o.pounds || 0); }
+function fmtV(v){ return EV.mode === 'kwh' ? (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + ' kWh' : gbp(v); }
+function dayLabel(k, opt){ return new Date(k + 'T12:00').toLocaleDateString('en-GB', opt || {weekday: 'short', day: 'numeric', month: 'short'}); }
+function renderEV(){
+  var days = evDays(), el = $('evChart');
+  if (!days.length) { el.innerHTML = '<div class="evf" style="height:100%;justify-content:center">' + (OCT.err || 'No usage data yet') + '</div>'; $('evStats').innerHTML = ''; return; }
+  var tot = {e: 0, g: 0}, max = 0, maxDay = null;
+  days.forEach(function(d){ var a = evVal(d.e), b = evVal(d.g), t = a + b; tot.e += a; tot.g += b; d.t = t; if (t > max) { max = t; maxDay = d; } });
+  var all = tot.e + tot.g, avg = all / days.length;
+  function stat(l, v, sub){ return '<div class="card"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; }
+  $('evStats').innerHTML =
+    stat(days.length + '-day total', fmtV(all), '<i class="ti ti-bolt"></i> ' + fmtV(tot.e) + ' · <i class="ti ti-flame"></i> ' + fmtV(tot.g)) +
+    stat('Daily average', fmtV(avg)) +
+    stat('Highest day', fmtV(max), maxDay ? dayLabel(maxDay.day) : '') +
+    stat('30-day pace', fmtV(avg * 30.4), 'per month at this rate');
+  var W = el.clientWidth - 2, H = el.clientHeight - 2, fs = Math.max(11, Math.round(H * .055)), padL = fs * 3.6, padB = fs * 2, padT = fs * .6;
+  var cw = W - padL - 8, ch = H - padB - padT, step = cw / days.length, bw = step * .7;
+  var nice = function(v){ var p = Math.pow(10, Math.floor(Math.log10(v || 1))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
+  var gstep = nice(max * 1.08 / 4), nl = Math.max(1, Math.ceil(max * 1.08 / gstep)), top = gstep * nl, svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (var i = 0; i <= nl; i++) {
+    var v = gstep * i, y = padT + ch - ch * i / nl;
+    svg += '<line class="gl" x1="' + padL + '" x2="' + (W - 4) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' +
+      '<text class="ax" x="' + (padL - 8) + '" y="' + (y + fs * .35).toFixed(1) + '" font-size="' + fs + '" text-anchor="end">' + (EV.mode === 'kwh' ? Math.round(v) : '£' + (v < 10 ? v.toFixed(v % 1 ? 1 : 0) : Math.round(v))) + '</text>';
+  }
+  var avgY = padT + ch - avg / top * ch;
+  svg += '<line x1="' + padL + '" x2="' + (W - 4) + '" y1="' + avgY.toFixed(1) + '" y2="' + avgY.toFixed(1) + '" stroke="var(--temp)" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  days.forEach(function(d, k){
+    var x = padL + k * step + (step - bw) / 2, he = evVal(d.e) / top * ch, hg = evVal(d.g) / top * ch, yb = padT + ch, dl = (k * .02).toFixed(2);
+    svg += '<g class="bar' + (EV.sel === d.day ? ' sel' : '') + '" data-d="' + d.day + '">' +
+      '<rect x="' + (x - (step - bw) / 2).toFixed(1) + '" y="' + padT + '" width="' + step.toFixed(1) + '" height="' + ch + '" class="hit" fill="transparent"/>' +
+      (he > 0 ? '<rect class="be" x="' + x.toFixed(1) + '" y="' + (yb - he).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + he.toFixed(1) + '" rx="2" style="animation-delay:' + dl + 's"/>' : '') +
+      (hg > 0 ? '<rect class="bg" x="' + x.toFixed(1) + '" y="' + (yb - he - hg).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hg.toFixed(1) + '" rx="2" style="animation-delay:' + dl + 's"/>' : '') + '</g>';
+    var dt = new Date(d.day + 'T12:00');
+    if ((dt.getDay() === 1 && k < days.length - 3) || k === days.length - 1) svg += '<text class="ax" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - fs * .5).toFixed(1) + '" font-size="' + fs + '" text-anchor="' + (k === days.length - 1 ? 'end' : 'middle') + '">' + dayLabel(d.day, {day: 'numeric', month: 'short'}) + '</text>';
+  });
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('g.bar').forEach(function(g){ g.addEventListener('click', function(ev){ ev.stopPropagation(); EV.sel = g.getAttribute('data-d'); showSel(); renderEV(); bumpEV(); }); });
+  showSel();
+}
+function showSel(){
+  var d = evDays().filter(function(x){ return x.day === EV.sel; })[0];
+  if (!d) { $('evSel').textContent = 'Tap a bar for the day\'s breakdown · dashed line = daily average'; return; }
+  function f(o){ return (o.kwh != null ? (Math.round(o.kwh * 10) / 10) + ' kWh' : '–') + (o.pounds != null ? ' <b>' + gbp(o.pounds) + '</b>' : ''); }
+  $('evSel').innerHTML = '<b>' + dayLabel(d.day) + '</b> · <i class="ti ti-bolt"></i> ' + f(d.e) + ' · <i class="ti ti-flame"></i> ' + f(d.g);
+}
+function bumpEV(){ clearTimeout(EV.timer); EV.timer = setTimeout(closeEV, 60000); }
+function openEV(){ $('ev').className = 'open'; renderEV(); bumpEV(); }
+function closeEV(){ $('ev').className = ''; clearTimeout(EV.timer); EV.sel = null; }
+document.querySelector('.chip.energy').addEventListener('click', openEV);
+$('evClose').addEventListener('click', function(e){ e.stopPropagation(); closeEV(); });
+$('ev').addEventListener('click', bumpEV);
+document.querySelectorAll('.seg button').forEach(function(b){
+  b.addEventListener('click', function(){
+    EV.mode = b.getAttribute('data-m');
+    document.querySelectorAll('.seg button').forEach(function(x){ x.className = x === b ? 'on' : ''; });
+    renderEV();
+  });
+});
+
+/* ---------- c2c planned closures ---------- */
+var RAIL_NOW = null;
+function fmtDay(d){ return d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
+function loadRail(){
+  var now = new Date(), end = new Date(now); end.setDate(now.getDate() + CFG.rail.days);
+  var cur = getJSON(tfl('/Line/' + CFG.rail.line + '/Status')).then(function(d){
+    var s = ((d[0] || {}).lineStatuses || [])[0], el = $('railNow');
+    if (!s) return;
+    el.textContent = s.statusSeverityDescription; el.className = 'rnow ' + sevClass(s.statusSeverity);
+    RAIL_NOW = s.statusSeverity !== 10 && s.reason ? railReason(s.reason) : null;
+  });
+  var plan = Promise.all([getJSON(tfl('/Line/' + CFG.rail.line + '/Status/' + ymd(now) + '/to/' + ymd(end))), cur.catch(function(){})]).then(function(rr){
+    var d = rr[0];
+    var seen = {}, items = [];
+    ((d[0] || {}).lineStatuses || []).forEach(function(s){
+      var raw = s.reason || '', r = railReason(raw);
+      if (!r || s.statusSeverity === 10 || !CFG.rail.match.test(raw) || seen[r]) return;
+      seen[r] = 1;
+      (s.validityPeriods || []).forEach(function(v){
+        var f = new Date(v.fromDate), t = new Date(v.toDate);
+        if (t < now) return;
+        items.push({from: f, to: t, what: r});
+      });
+    });
+    items.sort(function(a, b){ return a.from - b.from; });
+    var merged = [];
+    items.forEach(function(i){
+      var m = merged.find(function(x){ return x.what === i.what && (i.from - x.to) < 36e5 * 30; });
+      if (m) m.to = i.to > m.to ? i.to : m.to; else merged.push(i);
+    });
+    var list = $('railList');
+    list.innerHTML = '';
+    if (RAIL_NOW && !merged.some(function(i){ return i.what === RAIL_NOW; })) merged.unshift({from: now, to: now, what: RAIL_NOW, cur: true});
+    if (!merged.length) { list.innerHTML = '<div class="ritem"><span class="good">No planned closures in the next ' + CFG.rail.days + ' days</span></div>'; return; }
+    merged.slice(0, 2).forEach(function(i){
+      var row = document.createElement('div'), sameDay = ymd(i.from) === ymd(new Date(i.to - 1));
+      row.className = 'ritem';
+      row.innerHTML = '<span class="when"></span><span class="what"></span>';
+      row.querySelector('.when').textContent = (i.from <= now ? 'Now' : fmtDay(i.from)) + (sameDay ? '' : ' – ' + fmtDay(new Date(i.to - 1)));
+      row.querySelector('.what').textContent = i.what;
+      list.appendChild(row);
+    });
+  });
+  return plan;
+}
+
+/* ---------- Bus ---------- */
+var busArr = [];
+function loadBus(){
+  return getJSON(tfl('/StopPoint/' + CFG.bus.stop + '/Arrivals')).then(function(a){
+    busArr = a.filter(function(x){ return x.lineName === CFG.bus.line; })
+      .sort(function(x, y){ return new Date(x.expectedArrival) - new Date(y.expectedArrival); });
+    var any = busArr[0] || a[0];
+    if (any) $('busStop').textContent = (any.platformName && any.platformName !== 'null' ? 'Stop ' + any.platformName + ' · ' : '') + (any.stationName || '');
+    renderBus();
+  });
+}
+function renderBus(){
+  var now = Date.now(), list = busArr.map(function(b){
+    return {m: Math.floor((new Date(b.expectedArrival) - now) / 60000), dest: b.destinationName};
+  }).filter(function(b){ return b.m >= 0; }).slice(0, 3);
+  if (!list.length) { $('busDest').textContent = ''; $('busTimes').innerHTML = '<span class="bnone">None due in the next 30 min</span>'; return; }
+  $('busDest').textContent = 'to ' + list[0].dest;
+  $('busTimes').innerHTML = list.map(function(b, i){
+    return '<div class="bt' + (i ? ' later' : '') + '">' + (b.m < 1 ? '<span class="m good">Due</span>' : '<span class="m">' + b.m + '</span><span class="u">min</span>') + '</div>';
+  }).join('');
+}
+
+/* ---------- Weather helpers ---------- */
+var WMO = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+function kind(code){
+  if (code <= 0) return 'clear';
+  if (code <= 2) return 'partly';
+  if (code === 3) return 'cloudy';
+  if (code <= 48) return 'fog';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95) return 'storm';
+  return 'rain';
+}
+function icon(code, isDay){
+  var k = kind(code), n, a;
+  if (k === 'clear' || (k === 'partly' && code === 1)) { n = isDay ? 'sun' : 'moon'; a = n; }
+  else if (k === 'partly' || k === 'cloudy') { n = 'cloud'; a = 'cloud'; }
+  else if (k === 'fog') { n = 'cloud-fog'; a = 'fog'; }
+  else if (k === 'snow') { n = 'cloud-snow'; a = 'snow'; }
+  else if (k === 'storm') { n = 'cloud-storm'; a = 'storm'; }
+  else { n = 'cloud-rain'; a = 'rain'; }
+  return '<i class="ti ti-' + n + ' wi i-' + a + '"></i>';
+}
+
+/* 12-hour chart */
+function smooth(pts){
+  var d = 'M' + pts[0][0] + ',' + pts[0][1];
+  for (var i = 0; i < pts.length - 1; i++) {
+    var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) +
+      ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) +
+      ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+  }
+  return d;
+}
+function drawChart(){
+  if (!wxData) return;
+  var h = wxData.hourly, el = $('chart'), W = el.clientWidth, H = el.clientHeight;
+  if (!W || !H) return;
+  var now = Date.now(), i0 = 0;
+  while (i0 + 1 < h.time.length && new Date(h.time[i0 + 1]).getTime() <= now) i0++;
+  var N = 13, padX = W * .06, step = (W - 2 * padX) / (N - 1);
+  var lineTop = H * .34, lineBot = H * .64, barTop = H * .68, barBot = H * .84;
+  var temps = [], rain = [], xs = [];
+  for (var k = 0; k < N && i0 + k < h.time.length; k++) {
+    temps.push(h.temperature_2m[i0 + k]); rain.push(h.precipitation_probability[i0 + k] || 0); xs.push(padX + k * step);
+  }
+  var tmin = Math.min.apply(null, temps), tmax = Math.max.apply(null, temps), span = Math.max(tmax - tmin, 3);
+  var pts = temps.map(function(t, k){ return [xs[k], lineBot - (t - tmin) / span * (lineBot - lineTop)]; });
+  var fs = Math.round(H * .085), gid = 'g' + (++uid);
+  var path = smooth(pts), svg = '<svg viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="var(--temp)" stop-opacity=".35"/><stop offset="1" stop-color="var(--temp)" stop-opacity="0"/></linearGradient></defs>';
+  svg += '<line class="nowline" x1="' + xs[0] + '" y1="' + (lineTop - fs) + '" x2="' + xs[0] + '" y2="' + barBot + '"/>';
+  svg += '<path class="tarea" d="' + path + ' L' + pts[pts.length - 1][0] + ',' + barTop + ' L' + pts[0][0] + ',' + barTop + ' Z" fill="url(#' + gid + ')"/>';
+  rain.forEach(function(p, k){
+    if (p <= 0) return;
+    var bh = Math.max(2, p / 100 * (barBot - barTop)), bw = step * .55;
+    svg += '<rect class="rbar" x="' + (xs[k] - bw / 2).toFixed(1) + '" y="' + (barBot - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" style="animation-delay:' + (k * .05).toFixed(2) + 's"/>';
+  });
+  svg += '<path class="tline" d="' + path + '"/>';
+  var labs = '';
+  for (var m = 0; m < pts.length; m += 3) {
+    svg += '<circle cx="' + pts[m][0] + '" cy="' + pts[m][1].toFixed(1) + '" r="4" fill="var(--temp)"/>';
+    svg += '<text class="tlab" x="' + pts[m][0] + '" y="' + (pts[m][1] - fs * .55).toFixed(1) + '" font-size="' + fs + '" text-anchor="middle">' + Math.round(temps[m]) + '°</text>';
+    if (rain[m] >= 10) svg += '<text class="rlab" x="' + xs[m] + '" y="' + (barBot - rain[m] / 100 * (barBot - barTop) - 4).toFixed(1) + '" font-size="' + Math.round(fs * .7) + '" text-anchor="middle">' + rain[m] + '%</text>';
+    var pct = (xs[m] / W * 100).toFixed(2) + '%';
+    labs += '<div class="lab ic" style="left:' + pct + ';top:2%">' + icon(h.weather_code[i0 + m], h.is_day[i0 + m]) + '</div>';
+    labs += '<div class="lab tm" style="left:' + pct + ';bottom:4%">' + (m === 0 ? 'Now' : h.time[i0 + m].slice(11, 16)) + '</div>';
+  }
+  svg += '</svg>';
+  el.innerHTML = svg + labs;
+  var tl = el.querySelector('.tline'), len = Math.ceil(tl.getTotalLength());
+  tl.style.strokeDasharray = len; tl.style.setProperty('--len', len);
+}
+
+/* ---------- Smart hints ---------- */
+var HINTS = {wx: [], tube: []}, hintI = 0;
+function hh(d){ return d.getHours() === 0 ? 'midnight' : pad(d.getHours()) + ':00'; }
+function weatherHints(w){
+  var h = w.hourly, d = w.daily, c = w.current, now = Date.now(), out = [], i0 = 0;
+  while (i0 + 1 < h.time.length && new Date(h.time[i0 + 1]) <= now) i0++;
+  var next = [];
+  for (var k = 0; k < 12 && i0 + k < h.time.length; k++) next.push({t: new Date(h.time[i0 + k]), p: h.precipitation_probability[i0 + k] || 0, tmp: h.temperature_2m[i0 + k], g: (h.wind_gusts_10m || [])[i0 + k] || 0, code: h.weather_code[i0 + k]});
+  var wetNow = c.weather_code >= 51, firstWet = next.filter(function(x){ return x.p >= 50; })[0];
+  var snowy = next.some(function(x){ return x.p >= 50 && kind(x.code) === 'snow'; });
+  if (wetNow) {
+    var dry = next.slice(1).filter(function(x){ return x.p < 30; })[0];
+    out.push({icon: 'umbrella', text: dry ? 'Wet until ' + hh(dry.t) + ' – umbrella' : 'Wet all day – umbrella'});
+  } else if (firstWet) {
+    out.push({icon: snowy ? 'snowflake' : 'umbrella', text: (snowy ? 'Snow' : 'Rain') + ' from ' + hh(firstWet.t) + ' – umbrella'});
+  }
+  var gust = next.reduce(function(a, x){ return x.g > a.g ? x : a; }, {g: 0});
+  if (gust.g >= 35) out.push({icon: 'wind', text: 'Gusts ' + Math.round(gust.g) + ' mph at ' + hh(gust.t)});
+  var hr = new Date().getHours();
+  if (hr >= 14 || hr < 5) {
+    var night = [];
+    for (var j = i0; j < h.time.length && new Date(h.time[j]) - now < 18 * 36e5; j++) { var tt = new Date(h.time[j]); if (tt.getHours() >= 20 || tt.getHours() <= 9) night.push(h.temperature_2m[j]); }
+    var mn = night.length ? Math.min.apply(null, night) : null;
+    if (mn != null && mn <= 2) out.push({icon: 'snowflake', text: 'Frost tonight – ' + Math.round(mn) + '°'});
+    else if (mn != null && mn <= 5) out.push({icon: 'temperature-minus', text: 'Cold night – ' + Math.round(mn) + '°'});
+  }
+  var dt = d.temperature_2m_max[1] - d.temperature_2m_max[0];
+  if (dt >= 5) out.push({icon: 'temperature-plus', text: 'Warmer tomorrow – ' + Math.round(d.temperature_2m_max[1]) + '°'});
+  if (dt <= -5) out.push({icon: 'temperature-minus', text: 'Colder tomorrow – ' + Math.round(d.temperature_2m_max[1]) + '°'});
+  if (d.temperature_2m_max[0] >= 25 && hr < 17) out.push({icon: 'sun', text: 'Warm today – ' + Math.round(d.temperature_2m_max[0]) + '°'});
+  if ((d.uv_index_max[0] || 0) >= 6 && hr < 16) out.push({icon: 'sun', text: 'High UV – sun cream'});
+  var ss = new Date(d.sunset[0]);
+  if (ss - now > 0 && ss - now < 90 * 60000) out.push({icon: 'sunset', text: 'Sunset at ' + hm(ss)});
+  return out;
+}
+function allHints(){ return HINTS.tube.concat(HINTS.wx); }
+function renderHint(reset){
+  var el = $('hint'), list = allHints();
+  if (!list.length) { el.className = ''; return; }
+  if (reset) hintI = 0;
+  var hnt = list[hintI % list.length];
+  el.querySelector('i').className = 'ti ti-' + hnt.icon;
+  el.querySelector('span').textContent = hnt.text;
+  el.className = 'on';
+}
+setInterval(function(){
+  var list = allHints(), el = $('hint');
+  if (list.length < 2) return;
+  el.className = 'on fade';
+  setTimeout(function(){ hintI++; renderHint(false); }, 450);
+}, 7000);
+
+/* ---------- Night mode ---------- */
+var nightWake = 0, nightWasOn = false;
+function nightActive(){ return CFG.nightMode && !skyLock && quiet() && Date.now() > nightWake; }
+function driftNight(){
+  var box = $('nightIn'), W = window.innerWidth, H = window.innerHeight;
+  var x = Math.random() * Math.max(0, W - box.offsetWidth), y = Math.random() * Math.max(0, H - box.offsetHeight);
+  box.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+}
+function updateNight(){
+  var on = nightActive(), el = $('night'), n = new Date();
+  if (on !== nightWasOn) { el.className = on ? 'on' : ''; Sky.pause(on); nightWasOn = on; if (on) setTimeout(driftNight, 50); }
+  if (!on) return;
+  $('nClock').textContent = hm(n);
+  $('nDate').textContent = n.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  if (wxData) {
+    var d = wxData.daily, i = n.getHours() < 12 ? 0 : 1;
+    $('nTom').innerHTML = icon(d.weather_code[i], 1) + '<span></span>';
+    $('nTom').querySelector('span').textContent = (i ? 'Tomorrow' : 'Today') + ' · ' + (WMO[d.weather_code[i]] || '') + ' · ' + Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '° · rain ' + (d.precipitation_probability_max[i] || 0) + '%';
+  }
+  var wh = HINTS.wx.filter(function(x){ return /frost|cold|umbrella|snow|wind/.test(x.icon + x.text.toLowerCase()); })[0];
+  $('nHint').textContent = wh ? wh.text : '';
+  if (n.getSeconds() === 0 && n.getMinutes() % 2 === 0) driftNight();
+}
+$('night').addEventListener('click', function(){ nightWake = Date.now() + 60000; updateNight(); });
+
+/* ---------- Weather ---------- */
+function loadWeather(){
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CFG.lat + '&longitude=' + CFG.lon +
+    '&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+    '&hourly=temperature_2m,weather_code,is_day,precipitation_probability,wind_gusts_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
+    '&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=5';
+  return getJSON(url).then(function(w){
+    wxData = w;
+    var c = w.current, d = w.daily, now = new Date(), code = c.weather_code, k = kind(code);
+    sun = {rise: new Date(d.sunrise[0]), set: new Date(d.sunset[0])};
+    applyTheme();
+
+    var inten = [55,57,65,67,75,82,86,95,96,99].indexOf(code) > -1 ? 1 : [53,63,73,81].indexOf(code) > -1 ? .65 : .35;
+    if (code >= 51 && code <= 57) inten *= .6;
+    skyBase = {kind: k, intensity: inten, cover: code === 1 ? .2 : COVER[k],
+      wind: -Math.sin(c.wind_direction_10m * Math.PI / 180) * c.wind_speed_10m, moon: moonPhase(now)};
+    if (!skyLock) Sky.set(Object.assign({phase: skyPhase()}, skyBase));
+
+    if (!demo) $('nowDesc').textContent = WMO[code] || '–';
+    $('nowSub').textContent = 'Feels ' + Math.round(c.apparent_temperature) + '° · high ' + Math.round(d.temperature_2m_max[0]) + '° low ' + Math.round(d.temperature_2m_min[0]) + '°';
+    $('outT').textContent = Math.round(c.temperature_2m) + '°';
+    HINTS.wx = weatherHints(w); renderHint(true);
+
+    var uv = Math.round(d.uv_index_max[0] || 0), uvTxt = uv <= 2 ? 'Low' : uv <= 5 ? 'Moderate' : uv <= 7 ? 'High' : 'Very high';
+    var mp = moonPhase(now), third = c.is_day
+      ? '<div class="stat"><i class="ti ti-sun"></i><span>UV ' + uv + '<small>' + uvTxt + '</small></span></div>'
+      : '<div class="stat"><i class="ti ti-moon"></i><span>' + Math.round((1 - Math.cos(2 * Math.PI * mp)) / 2 * 100) + '%<small>' + moonName(mp) + '</small></span></div>';
+    var sunEv = now < sun.rise ? ['sunrise', 'Sunrise', sun.rise] : now < sun.set ? ['sunset', 'Sunset', sun.set] : ['sunrise', 'Sunrise', new Date(d.sunrise[1])];
+    $('stats').innerHTML =
+      '<div class="stat"><i class="ti ti-arrow-up" style="transform:rotate(' + ((c.wind_direction_10m + 180) % 360) + 'deg)"></i><span>' + Math.round(c.wind_speed_10m) + ' mph<small>Gusts ' + Math.round(c.wind_gusts_10m) + '</small></span></div>' +
+      '<div class="stat"><i class="ti ti-droplet"></i><span>' + Math.round(c.relative_humidity_2m) + '%<small>Humidity</small></span></div>' +
+      third +
+      '<div class="stat"><i class="ti ti-' + sunEv[0] + '"></i><span>' + hm(sunEv[2]) + '<small>' + sunEv[1] + '</small></span></div>';
+
+    drawChart();
+
+    var gmin = Infinity, gmax = -Infinity, j;
+    for (j = 1; j <= 3; j++) { gmin = Math.min(gmin, d.temperature_2m_min[j]); gmax = Math.max(gmax, d.temperature_2m_max[j]); }
+    var gs = Math.max(gmax - gmin, 1), ds = '';
+    for (j = 1; j <= 3; j++) {
+      var name = new Date(d.time[j] + 'T12:00').toLocaleDateString('en-GB', {weekday:'short'});
+      var lo = d.temperature_2m_min[j], hi = d.temperature_2m_max[j];
+      ds += '<div class="card d"><div class="row"><span class="n">' + name + '</span><span class="ic">' + icon(d.weather_code[j], 1) + '</span></div>' +
+        '<div class="rng"><span>' + Math.round(lo) + '°</span><div class="track"><div class="fill" style="left:' + ((lo - gmin) / gs * 100).toFixed(1) + '%;width:' +
+        Math.max((hi - lo) / gs * 100, 4).toFixed(1) + '%"></div></div><span>' + Math.round(hi) + '°</span></div>' +
+        '<div class="rp"><i class="ti ti-droplet"></i> ' + (d.precipitation_probability_max[j] || 0) + '%</div></div>';
+    }
+    $('days').innerHTML = ds;
+  });
+}
+function loadAir(){
+  var url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + CFG.lat + '&longitude=' + CFG.lon +
+    '&current=european_aqi,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&timezone=Europe%2FLondon';
+  return getJSON(url).then(function(a){
+    var c = a.current, aqi = c.european_aqi, air = $('air'), pol = $('pollen');
+    var bands = [[20,'Good','good'],[40,'Fair','good'],[60,'Moderate','warn'],[80,'Poor','bad'],[100,'Very poor','bad'],[1e9,'Extremely poor','bad']];
+    if (aqi == null) { air.textContent = '–'; air.className = 'v mut'; }
+    else for (var b = 0; b < bands.length; b++) if (aqi <= bands[b][0]) { air.textContent = bands[b][1]; air.className = 'v ' + bands[b][2]; break; }
+    var vals = ['alder_pollen','birch_pollen','grass_pollen','mugwort_pollen','olive_pollen','ragweed_pollen']
+      .map(function(k){ return c[k]; }).filter(function(v){ return v != null; });
+    if (!vals.length) { pol.textContent = 'No data'; pol.className = 'v mut'; return; }
+    var m = Math.max.apply(null, vals);
+    var p = m < 1 ? ['None','good'] : m < 10 ? ['Low','good'] : m < 50 ? ['Moderate','warn'] : m < 150 ? ['High','bad'] : ['Very high','bad'];
+    pol.textContent = p[0]; pol.className = 'v ' + p[1];
+  });
+}
+
+/* ---------- Theme, refresh, clock ---------- */
+function applyTheme(){
+  var now = new Date(), day = sun ? (now >= sun.rise && now < sun.set) : (now.getHours() >= 7 && now.getHours() < 19);
+  document.documentElement.setAttribute('data-theme', day ? 'light' : 'dark');
+}
+function quiet(){ var h = new Date().getHours(); return h >= CFG.quietStart || h < CFG.quietEnd; }
+function refresh(){
+  var btn = $('refresh'); btn.className = 'busy';
+  return Promise.all([loadLines(), loadWeekend(), loadWeather(), loadAir(), loadBus(), loadRail(), loadOctopus()].concat([loadWarnings(), loadSavingSessions()].map(function(p){ return p.then(function(){}); })).map(function(p){
+    return p.then(function(){ return true; }, function(e){ console.warn(e); return false; });
+  })).then(function(ok){
+    btn.className = '';
+    var st = $('status');
+    lastFetch = Date.now();
+    if (ok.every(Boolean)) { st.textContent = 'Updated ' + hm(new Date()); st.className = ''; }
+    else { st.textContent = ok.some(Boolean) ? 'Some data offline' : 'Offline'; st.className = 'warn'; }
+  });
+}
+function tick(){
+  var n = new Date();
+  $('clockT').textContent = hm(n);
+  if (n.getSeconds() % 15 === 0) renderBus();
+  updateNight();
+  $('date').textContent = n.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+}
+
+setInterval(tick, 1000); tick();
+setInterval(function(){
+  applyTheme();
+  if (skyBase && !skyLock) Sky.set(Object.assign({phase: skyPhase()}, skyBase, {moon: moonPhase(new Date())}));
+  if (!quiet() && Date.now() - lastFetch >= CFG.refreshMins * 60000) refresh();
+}, 60000);
+setInterval(function(){ if (!quiet() && !document.hidden) loadBus().catch(function(e){ console.warn(e); }); }, CFG.bus.refreshSecs * 1000);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && Date.now() - lastFetch >= CFG.refreshMins * 60000) refresh();
+});
+var rT; window.addEventListener('resize', function(){ clearTimeout(rT); rT = setTimeout(function(){ Sky.resize(); drawChart(); }, 200); });
+$('refresh').addEventListener('click', refresh);
+
+/* ---------- Cat litter tracker ---------- */
+var CAT = {d: null, timer: null};
+function catDur(s){ if (s == null || s === '') return '–'; s = Math.round(+s); return Math.floor(s / 60) + 'm ' + pad(s % 60) + 's'; }
+function catKg(k){ return k ? (+k).toFixed(2) + ' kg' : '–'; }
+function catDay(t){
+  var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  var diff = Math.round((d0 - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : t.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric'});
+}
+function catAgo(t){
+  var m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago' : Math.floor(m / 1440) + 'd ago';
+}
+function catVisits(){
+  var d = CAT.d; if (!d) return [];
+  if (d.recent_visits && d.recent_visits.length) return d.recent_visits;
+  return d.last_visit ? [d.last_visit] : [];
+}
+function loadCat(){
+  if (!CFG.cat.url) { $('catLast').textContent = '–'; $('catSub').textContent = 'Tracker link missing'; return Promise.resolve(); }
+  return fetch(CFG.cat.url, {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ CAT.d = d; renderCat(); if ($('cv').className) renderCV(); })
+    .catch(function(e){ console.warn('Cat tracker', e); $('catSub').textContent = 'Tracker offline'; });
+}
+function renderCat(){
+  var d = CAT.d; if (!d) return;
+  var v = catVisits()[0];
+  $('catToday').textContent = d.today_visits != null ? d.today_visits + ' today' : '';
+  if (!v) { $('catLast').textContent = '–'; $('catSub').textContent = 'No visits yet'; return; }
+  var t = new Date(v.time);
+  $('catLast').textContent = hm(t);
+  $('catSub').innerHTML = (catDay(t) === 'Today' ? '' : catDay(t) + ' · ') + catDur(v.dur_s) + ' · <b>' + catKg(v.cat_kg) + '</b>';
+}
+function renderCV(){
+  var d = CAT.d, vs = catVisits();
+  if (!d) { $('cvList').innerHTML = '<tr><td colspan="4">' + (CFG.cat.url ? 'Loading…' : 'Add the tracker link in the file (CFG.cat.url)') + '</td></tr>'; return; }
+  function stat(l, v, sub){ return '<div class="card"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; }
+  var last = vs[0];
+  $('cvStats').innerHTML =
+    stat('Last visit', last ? hm(new Date(last.time)) : '–', last ? catAgo(new Date(last.time)) : '') +
+    stat('Today', d.today_visits != null ? d.today_visits : '–', 'visits') +
+    stat('7-day average', catDur(d.avg_dur_7d_s), (d.visits_per_day_7d != null ? d.visits_per_day_7d : '–') + ' visits a day') +
+    stat('Her weight', catKg(d.cat_kg_latest), d.last_cleaned ? 'Litter cleaned ' + catDay(new Date(d.last_cleaned)).toLowerCase() + ' ' + hm(new Date(d.last_cleaned)) : '');
+  $('cvList').innerHTML = vs.length ? vs.map(function(v, i){
+    var t = new Date(v.time);
+    return '<tr' + (i ? '' : ' class="new"') + '><td class="dy">' + catDay(t) + '</td><td>' + hm(t) + '</td><td>' + catDur(v.dur_s) + '</td><td>' + catKg(v.cat_kg) + '</td></tr>';
+  }).join('') : '<tr><td colspan="4">No visits yet</td></tr>';
+  $('cvFoot').textContent = (d.recent_visits ? '' : 'Showing the last visit only – update the Google Sheet script to list more. ') + 'Updated ' + hm(new Date(d.updated || Date.now()));
+  // weight chart
+  var w = (d.weight_trend || []).filter(function(x){ return x.kg; }), svg = $('cvChart');
+  var W = Math.max(svg.clientWidth, 200), H = Math.max(svg.clientHeight, 120), fs = Math.max(12, Math.round(H / 22));
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  if (w.length < 2) { svg.innerHTML = '<text class="ax" x="' + W / 2 + '" y="' + H / 2 + '" font-size="' + fs + '" text-anchor="middle">Not enough days yet</text>'; return; }
+  var ks = w.map(function(x){ return +x.kg; }), lo = Math.min.apply(null, ks), hi = Math.max.apply(null, ks);
+  var mid = (lo + hi) / 2, span = Math.max(hi - lo, .2) * .6; lo = mid - span; hi = mid + span;
+  var L = fs * 3.6, R = W - 10, T = fs, B = H - fs * 2;
+  function X(i){ return L + (R - L) * i / (w.length - 1); } function Y(k){ return B - (B - T) * (k - lo) / (hi - lo); }
+  var out = '';
+  [lo + (hi - lo) * .15, mid, hi - (hi - lo) * .15].forEach(function(g){ out += '<line class="gl" x1="' + L + '" x2="' + R + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (Y(g) + fs * .35).toFixed(1) + '" font-size="' + fs + '" text-anchor="end">' + g.toFixed(2) + '</text>'; });
+  var pts = w.map(function(x, i){ return X(i).toFixed(1) + ',' + Y(+x.kg).toFixed(1); }).join(' ');
+  out += '<polyline points="' + pts + '" fill="none" stroke="var(--temp)" stroke-width="3" stroke-linejoin="round"/>';
+  var lx = X(w.length - 1), ly = Y(ks[ks.length - 1]);
+  out += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="' + (fs * .4).toFixed(1) + '" fill="var(--temp)"/>';
+  function dl(s){ return new Date(s + 'T12:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); }
+  out += '<text class="ax" x="' + L + '" y="' + (H - 4) + '" font-size="' + fs + '">' + dl(w[0].date) + '</text><text class="ax" x="' + R + '" y="' + (H - 4) + '" font-size="' + fs + '" text-anchor="end">' + dl(w[w.length - 1].date) + '</text>';
+  svg.innerHTML = out;
+}
+function openCV(){ $('cv').className = 'open'; renderCV(); clearTimeout(CAT.timer); CAT.timer = setTimeout(closeCV, 60000); }
+function closeCV(){ $('cv').className = ''; clearTimeout(CAT.timer); }
+$('catChip').addEventListener('click', openCV);
+$('cvClose').addEventListener('click', function(e){ e.stopPropagation(); closeCV(); });
+$('cv').addEventListener('click', function(){ clearTimeout(CAT.timer); CAT.timer = setTimeout(closeCV, 60000); });
+setInterval(function(){ if (!quiet() && !document.hidden) loadCat(); }, CFG.cat.refreshMins * 60000);
+setInterval(renderCat, 60000);
+READY.then(loadCat);
+
+/* Tap anywhere for full screen + keep screen awake (plain browser mode) */
+var wakeLock = null;
+function keepAwake(){
+  if (!('wakeLock' in navigator) || wakeLock) return;
+  navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; l.addEventListener('release', function(){ wakeLock = null; }); }).catch(function(){});
+}
+document.addEventListener('click', function(e){
+  var d = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!fs && e.target.closest('#refresh') == null) (d.requestFullscreen || d.webkitRequestFullscreen || function(){}).call(d);
+  keepAwake();
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) keepAwake(); });
+
+applyTheme();
+Sky.resize();
+if (forced) {
+  Sky.set({kind: forced, phase: Q.get('phase') || 'day', cover: COVER[forced] != null ? COVER[forced] : .5, intensity: +(Q.get('i') || .8), wind: +(Q.get('wind') || 8), moon: moonPhase(new Date())});
+} else if (demo) {
+  var di = 0, runDemo = function(){
+    var p = PRESETS[di++ % PRESETS.length];
+    Sky.set({kind: p.kind, phase: p.phase, cover: p.cover, intensity: p.intensity, wind: 10, moon: .62});
+    document.documentElement.setAttribute('data-theme', p.phase === 'day' ? 'light' : 'dark');
+    $('nowDesc').textContent = p.label + ' · demo';
+  };
+  runDemo(); setInterval(runDemo, 9000);
+}
+if (Q.has('setup')) showSetup(); else READY.then(refresh);
+</script>
+</body>
+</html>
